@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
+  <title id="title">NemesIIS</title>
+  <desc id="description">A browser window showing a path made of a slash, three dots and a slash, with a run triangle in the corner</desc>
+  <circle cx="256" cy="256" r="248" fill="#242424"/>
+  <g transform="translate(87.4 83.6) scale(0.62)">
+    <path fill="none" stroke="#B4A0FF" stroke-width="32" d="M336 431H64a16 16 0 0 1-16-16V94a16 16 0 0 1 16-16h384a16 16 0 0 1 16 16v209M48 174h416M164 238l-48 130M372 238l-48 130"/>
+    <circle cx="96" cy="128" r="16" fill="#B4A0FF"/>
+    <circle cx="144" cy="128" r="16" fill="#B4A0FF"/>
+    <circle cx="179" cy="352" r="17" fill="#B4A0FF"/>
+    <circle cx="227" cy="352" r="17" fill="#B4A0FF"/>
+    <circle cx="275" cy="352" r="17" fill="#B4A0FF"/>
+    <path fill="#B4A0FF" d="M400 337v158l112-79z"/>
+  </g>
+</svg>
