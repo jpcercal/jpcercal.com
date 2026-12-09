@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
+  <title id="title">NGINX2Root</title>
+  <desc id="description">A hexagon containing a root shell prompt: a number sign followed by a cursor</desc>
+  <circle cx="256" cy="256" r="248" fill="#242424"/>
+  <path fill="none" stroke="#87c978" stroke-width="24" stroke-linejoin="round" d="M256 86l147 85v170l-147 85-147-85V171z"/>
+  <path fill="none" stroke="#87c978" stroke-width="20" stroke-linecap="round" d="M208 196l-16 120M256 196l-16 120M176 236h100M170 278h100M296 316h54"/>
+</svg>
