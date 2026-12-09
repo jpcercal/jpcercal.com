@@ -7,13 +7,10 @@ date: 2018-01-12T23:39:01+00:00
 description: At first, deciding to move abroad can be fascinating, but it takes a little effort and dedication to make it a reality.
 categories:
   - lifestyle
-tags: 
-  - howto
-  - dream
+tags:
+  - living_abroad
   - germany
   - munich
-  - english
-  - living_abroad
 ---
 
 At first, deciding to move abroad can be fascinating, but it takes a little effort and dedication to make it a reality. We wanted to live in another country and have the chance to get to know a **culture** different from our own, but how did we start *fighting* for this **dream**?
@@ -64,5 +61,5 @@ After a few weeks in the selection process, I received the job offer. The celebr
 One thing many people forget, but which is just as important as the final achievement, is that you should have short, measurable goals so you can celebrate every little step taken, we did this with different beers. Chocolate, orange, wheat, mate, banana, red berries, **always with a different flavor so it would be as unique as the result we'd achieved**.
 
 > Believe in your **dreams** and dedicate yourself, you can do it too. If you come to **Germany**, come have a beer with us and tell us your story.
-> If you have any content suggestions, please get in touch through our [contact page]({{< ref "contact/_index.md" >}}) or our social media profiles.
+> If you have any content suggestions, please get in touch through our [author page]({{< ref "authors/jpcercal/index.md" >}}) or our social media profiles.
 > Auf Wiedersehen.

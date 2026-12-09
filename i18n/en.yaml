@@ -6,10 +6,6 @@ next:
   other: "Next"
 noResultsFound:
   other: "No results found"
-contact:
-  other: "Contact"
-contactInfo:
-  other: "You can reach us by email or through our social profiles"
 searchFor:
   other: "Search for"
 searchForInfo:
@@ -24,8 +20,6 @@ error404Suggestions:
   other: "This page was not found, but how about taking a look at the latest articles?"
 wordCount:
   other: "{{ .WordCount }} words"
-resume:
-  other: "Resumé"
 facebook:
   other: "Facebook"
 linkedin:
@@ -47,19 +41,13 @@ categories:
 categoryDescription:
   other: "You can quickly browse all posts from category {{ .category }} that were published in our site."
 categoriesDescription:
-  other: "Would you like to check the topics that we're talking about? PHP, Javascript, HTML, Devops, Lifestyle,... written in a simple and uncomplicated way."
+  other: "Would you like to check the topics that we're talking about? Engineering, News, Business and Lifestyle, written in a simple and uncomplicated way."
 tags:
-  other: "Would you like to check the tags that we're talking about? AWS, Apple, Microsoft, Database, News, Munich,... written in a simple and uncomplicated way."
+  other: "Tags"
 tagDescription:
   other: "You can quickly browse all posts from tag {{ .tag }} that were published in our site."
 tagsDescription:
-  other: "Tags"
-translations:
-  other: "Read this article in"
-en:
-  other: "English"
-pt:
-  other: "Portuguese"
+  other: "Would you like to check the tags that we're talking about? AI, PHP, Security, Linux, Architecture, Munich,... written in a simple and uncomplicated way."
 readingTime:
   one: "1 min read"
   other: "{{ .Count }} min read"
@@ -69,5 +57,21 @@ paginationNav:
   other: "Posts pagination"
 localeNav:
   other: "Language selection"
-themeToggle:
-  other: "Toggle dark mode"
+themeSwitchToDark:
+  other: "Switch to dark theme"
+themeSwitchToLight:
+  other: "Switch to light theme"
+themeStatusDark:
+  other: "Dark theme enabled"
+themeStatusLight:
+  other: "Light theme enabled"
+tableScrollRegion:
+  other: "Scrollable table"
+footerNav:
+  other: "Footer navigation"
+footerHome:
+  other: "Home"
+footerSearch:
+  other: "Search"
+footerTags:
+  other: "Tags"

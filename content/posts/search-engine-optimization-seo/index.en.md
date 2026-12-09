@@ -6,9 +6,10 @@ title: Search Engine Optimization (SEO)
 date: 2012-12-09T01:06:46+00:00
 description: SEO is the set of techniques aimed at enhancing and improving a site's position in organic search results on sites such as Google.
 categories:
-  - other
-tags: 
+  - business
+tags:
   - seo
+  - marketing
 ---
 
 Through a set of techniques, methods and studies known as **SEO** (from the English "_Search Engine Optimization_",
@@ -61,4 +62,4 @@ The figure below illustrates how the SEO process is carried out:
 * Want to increase the number of visits to your website?
 
 > If you're interested, get in touch with us through our
-[contact page]({{< ref "contact/_index.md" >}} "Contact").
+[author page]({{< ref "authors/jpcercal/index.md" >}}).

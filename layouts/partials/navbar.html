@@ -1,3 +1,4 @@
+{{/* Rendered per page, never partialCached: the language switch links to each page's own counterpart, so the cache key (language only) would serve the wrong target. */}}
 {{ $baseURL     := .Site.BaseURL }}
 {{ $locale      := .Site.Language.Lang }}
 {{ $locales     := hugo.Data.locales }}
@@ -6,33 +7,80 @@
 {{ $githubTitle := i18n "githubCorner" }}
 {{ $githubImg   := printf "%s%s" $baseURL "images/icons/github-corner-right.svg" }}
 
+{{/* Language switch keeps the reader on the same page: the counterpart is
+  resolved via Hugo's translation linking (posts, sections, taxonomy terms,
+  authors, search, contact), the current pager number is carried over, and
+  search.js appends the live query. Pages without a counterpart (404) fall
+  back to the target language home. Only templates that flag "paginated"
+  (after calling .Paginate) are asked for .Paginator: calling it elsewhere
+  would build an unfiltered paginator and emit extra page/N outputs. */}}
+{{ $pagerSuffix := "" }}
+{{ if .Scratch.Get "paginated" }}
+    {{ with .Paginator }}
+        {{ if gt .PageNumber 1 }}
+            {{/* e.g. "page/2/": the pager URL relative to its first page. */}}
+            {{ $pagerSuffix = strings.TrimPrefix .First.URL .URL }}
+        {{ end }}
+    {{ end }}
+{{ end }}
+{{ $switch := dict }}
+{{ range $lang := slice "pt" "en" }}
+    {{ $href := printf "%s%s" $baseURL (cond (eq $lang "en") "en/" "") }}
+    {{ if ne $.Kind "404" }}
+        {{ range $.AllTranslations }}
+            {{ if eq .Lang $lang }}
+                {{ $href = .Permalink }}
+            {{ end }}
+        {{ end }}
+        {{ $href = printf "%s%s" $href $pagerSuffix }}
+    {{ end }}
+    {{ $switch = merge $switch (dict $lang $href) }}
+{{ end }}
+
 <header class="container">
     <div class="row">
         <div class="col offset-lg-1 offset-xl-2 col-lg-10 col-xl-8">
             <div class="row items-center header">
-                <div class="col search">
-                    <a class="search-link" href='{{ $baseURL }}{{ if eq $locale "en" }}en/{{ end }}search' aria-label='{{ i18n "searchFor" }}'>
-                        <span class="search-icon"></span> <span class="hidden sm:inline">{{ i18n "searchFor" }}</span>
+                <div class="col search header-start">
+                    <a class="search-link" href='{{ $baseURL }}{{ if eq $locale "en" }}en/{{ end }}search' aria-label='{{ i18n "searchFor" }}' title='{{ i18n "searchFor" }}'>
+                        <span class="search-icon" aria-hidden="true"></span>
+                        <span class="search-label hidden sm:inline">{{ i18n "searchFor" }}</span>
                     </a>
                 </div>
 
-                <div class="col">
+                <div class="col header-center">
                     <a class="font-size-h3 brand text-center m-0" href='{{ $baseURL }}{{ if eq $locale "en" }}en/{{ end }}'>jpcercal.com</a>
                 </div>
 
-                <div class="col clearfix">
+                <div class="col clearfix header-end">
                     <nav class="float-right flex items-center gap-2" aria-label='{{ i18n "localeNav" }}'>
-                        <button type="button" class="theme-toggle" data-theme-toggle hidden aria-pressed="false" aria-label='{{ i18n "themeToggle" }}' title='{{ i18n "themeToggle" }}'>
-                            <span class="theme-toggle--icon" aria-hidden="true"></span>
+                        {{/* Variant C (track/pill). Icons: Lucide sun/moon (ISC licence, lucide.dev). The track shows the active theme (thumb sits on it); the accessible name, set by theme.js, names the action. Glyphs are drawn twice (ink on the track, canvas inside the thumb, which clips and counter-moves them) so no glyph ever changes colour when the theme switches. */}}
+                        <button type="button" class="theme-toggle" data-theme-toggle hidden
+                                data-label-to-dark='{{ i18n "themeSwitchToDark" }}'
+                                data-label-to-light='{{ i18n "themeSwitchToLight" }}'
+                                data-status-dark='{{ i18n "themeStatusDark" }}'
+                                data-status-light='{{ i18n "themeStatusLight" }}'>
+                            <span class="theme-toggle--icon" aria-hidden="true">
+                                <svg class="theme-toggle__svg theme-toggle__svg--sun" viewBox="0 0 24 24" width="24" height="24" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                                <svg class="theme-toggle__svg theme-toggle__svg--moon" viewBox="0 0 24 24" width="24" height="24" focusable="false" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+                                <span class="theme-toggle__thumb">
+                                    <span class="theme-toggle__thumb-glyphs">
+                                        <svg class="theme-toggle__svg theme-toggle__svg--sun theme-toggle__svg--on-thumb" viewBox="0 0 24 24" width="24" height="24" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                                        <svg class="theme-toggle__svg theme-toggle__svg--moon theme-toggle__svg--on-thumb" viewBox="0 0 24 24" width="24" height="24" focusable="false" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="sr-only" data-theme-toggle-label>{{ i18n "themeSwitchToDark" }}</span>
                         </button>
+                        <span class="sr-only" role="status" aria-live="polite" data-theme-toggle-status></span>
                         <ul class="list-none flex gap-2 m-0 locale-list">
                             <li class='locale-list-item {{ if eq $locale "pt" }}locale-list-item--active{{ end }}'>
-                                <a href='{{ if eq $locale "pt" }}#{{ else }}{{ $baseURL }}{{ end }}' class="hidden lg:inline">{{ index $localePt.title $locale }}</a>
-                                <a href='{{ if eq $locale "pt" }}#{{ else }}{{ $baseURL }}{{ end }}' class="lg:hidden" title="{{ index $localePt.title $locale }}">PT</a>
+                                <a{{ if eq $locale "pt" }} aria-current="true"{{ end }} href='{{ if eq $locale "pt" }}#{{ else }}{{ index $switch "pt" }}{{ end }}' {{ if ne $locale "pt" }}hreflang="pt" data-locale-switch {{ end }}class="hidden lg:inline">{{ index $localePt.title $locale }}</a>
+                                <a{{ if eq $locale "pt" }} aria-current="true"{{ end }} href='{{ if eq $locale "pt" }}#{{ else }}{{ index $switch "pt" }}{{ end }}' {{ if ne $locale "pt" }}hreflang="pt" data-locale-switch {{ end }}class="lg:hidden" title="{{ index $localePt.title $locale }}">PT</a>
                             </li>
                             <li class='locale-list-item {{ if eq $locale "en" }}locale-list-item--active{{ end }}'>
-                                <a href='{{ if eq $locale "en" }}#{{ else }}{{ $baseURL }}en{{ end }}' class="hidden lg:inline">{{ index $localeEn.title $locale }}</a>
-                                <a href='{{ if eq $locale "en" }}#{{ else }}{{ $baseURL }}en{{ end }}' class="lg:hidden" title="{{ index $localeEn.title $locale }}">EN</a>
+                                <a{{ if eq $locale "en" }} aria-current="true"{{ end }} href='{{ if eq $locale "en" }}#{{ else }}{{ index $switch "en" }}{{ end }}' {{ if ne $locale "en" }}hreflang="en" data-locale-switch {{ end }}class="hidden lg:inline">{{ index $localeEn.title $locale }}</a>
+                                <a{{ if eq $locale "en" }} aria-current="true"{{ end }} href='{{ if eq $locale "en" }}#{{ else }}{{ index $switch "en" }}{{ end }}' {{ if ne $locale "en" }}hreflang="en" data-locale-switch {{ end }}class="lg:hidden" title="{{ index $localeEn.title $locale }}">EN</a>
                             </li>
                         </ul>
                     </nav>

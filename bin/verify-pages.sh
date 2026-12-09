@@ -40,8 +40,8 @@ curl -fsSL --compressed --max-time 30 "$BASE_URL" -o "$HTML_DIR/index.html" || f
 # The JS bundle only loads on the search page — fetch it for asset checks.
 curl -fsSL --compressed --max-time 30 "${BASE_URL}search/" -o "$HTML_DIR/search.html" || fail "fetch search page"
 
-CSS_URL="$(grep -oE '/css/[^"]+\.css' "$HTML_DIR/index.html" | head -1)"
-JS_URL="$(grep -oE '/js/[^"]+\.js' "$HTML_DIR/search.html" | head -1)"
+CSS_URL="$(grep -oE '/css/[^"[:space:]>]+\.css' "$HTML_DIR/index.html" | head -1)"
+JS_URL="$(grep -oE '/js/[^"[:space:]>]+\.js' "$HTML_DIR/search.html" | head -1)"
 # Assets are root-relative; BASE_URL keeps its trailing slash.
 CSS_URL="${CSS_URL#/}"
 JS_URL="${JS_URL#/}"
@@ -122,8 +122,8 @@ fi
 echo "-- SEO --"
 ROBOTS="$(curl -fsSL --max-time 20 "$BASE_URL/robots.txt" || true)"
 case "$ROBOTS" in
-*"Disallow: /search/"* | *"Disallow: /contact/"*) pass "robots disallows search/contact" ;;
-*) fail "robots disallows search/contact" ;;
+*"Disallow: /search/"*) pass "robots disallows search" ;;
+*) fail "robots disallows search" ;;
 esac
 case "$ROBOTS" in
 *Sitemap*) pass "robots references sitemap" ;;
@@ -132,10 +132,10 @@ esac
 curl -fsSL --max-time 30 "$BASE_URL/sitemap.xml" -o "$HTML_DIR/sitemap.xml" || fail "fetch sitemap.xml"
 if xmllint --noout "$HTML_DIR/sitemap.xml" 2>/dev/null; then
 	pass "sitemap.xml well-formed"
-	if grep -E '/(search|contact)/' "$HTML_DIR/sitemap.xml" | grep -q '<loc>'; then
-		fail "sitemap excludes search/contact"
+	if grep -E '/search/' "$HTML_DIR/sitemap.xml" | grep -q '<loc>'; then
+		fail "sitemap excludes search"
 	else
-		pass "sitemap excludes search/contact"
+		pass "sitemap excludes search"
 	fi
 else
 	fail "sitemap.xml well-formed"

@@ -37,11 +37,32 @@ section {
     }
 
     ul {
+      // Wider gap so the centered separator leaves comfortable room on both
+      // sides; 1rem total, the dot sits at its midpoint.
+      gap: calc(var(--spacing, 0.25rem) * 4);
+
+      li {
+        position: relative;
+      }
+
+      // The list is a flex row with `gap-2`; the separator dot lives in that
+      // gap. Pull it out of the flow and center it on the gap's midpoint
+      // instead of letting it sit against the following item.
       li:not(:first-child)::before {
-        display: inline;
         content: '\00B7';
         color: var(--color-muted);
-        margin-right: 2px;
+        position: absolute;
+        left: calc(var(--spacing, 0.25rem) * -2);
+        transform: translateX(-50%);
+      }
+
+      // Below Tailwind's `sm` breakpoint a leading `hidden sm:inline` item
+      // (the résumé link) is display:none, so the next item is visually first
+      // and must not get a dangling separator.
+      @media (width < 40rem) {
+        li.hidden:first-child + li::before {
+          display: none;
+        }
       }
     }
   }
@@ -63,10 +84,25 @@ section {
     // so the desktop layout is unchanged.
     flex-wrap: wrap;
 
+    // Same chrome as the header .theme-toggle (rounded outline, 7px 9px
+    // padding, line-height 1) so tags read as buttons. The label uses
+    // --color-ink-soft instead of the toggle's glyph color: it is body-size
+    // text and --color-muted is only ~3:1 on white. Tokens flip with
+    // data-theme.
     .article-tag {
       a {
-        color: var(--color-muted);
-        text-decoration: underline;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--color-faint);
+        border-radius: 8px;
+        padding: 7px 9px;
+        color: var(--color-ink-soft);
+        text-decoration: none;
+        line-height: 1;
+
+        &:hover {
+          color: var(--color-ink);
+        }
       }
     }
   }
@@ -123,6 +159,20 @@ section {
       margin-top: 0;
     }
 
+    // `overflow-x` has no effect on a <table>, and `.article-content` clips
+    // its overflow, so wide tables scroll inside the render-table.html wrapper.
+    .table-scroll {
+      overflow-x: auto;
+      max-width: 100%;
+      margin: 0 0 15px 0;
+
+      &:focus-visible {
+        outline: 2px solid var(--color-ink-soft);
+        // Inset: .article-content clips anything drawn outside the box.
+        outline-offset: -2px;
+      }
+    }
+
     /**
      * Hack to get just table elements without the class attribute
      * just because, we have table for syntax-highlight too.
@@ -130,11 +180,10 @@ section {
     table:not([class]) {
       width: 100%;
       border-collapse: collapse;
-      overflow-x: scroll;
       border-width: 1px;
       border-style: solid;
       border-color: var(--color-table-border);
-      margin: 0 0 15px 0;
+      margin: 0;
 
       thead {
         background-color: var(--color-table-head);
@@ -153,7 +202,7 @@ section {
     }
 
     code {
-      font-size: em(15px);
+      font-size: 1rem;
       padding: 0.2rem 0.4rem;
       color: var(--color-code-fg);
       background-color: var(--color-code-bg);
@@ -187,6 +236,41 @@ section {
         display: inline;
         content: '\201D';
         color: var(--color-ink-soft);
+      }
+    }
+
+    // Links in the post body. Tailwind preflight resets `a` to
+    // `color: inherit; text-decoration: inherit`, which made them
+    // indistinguishable from the text. Variant B follows GitHub's
+    // inline chips (@mentions, issue references): Primer accent blue on a
+    // tinted rounded background. The tint alone is only ~1.2:1 against the
+    // canvas and the accent ~2.7:1 against the ink, so a 1px baseline rule
+    // is the non-colour cue (WCAG 1.4.1) and thickens on hover. No colour
+    // transitions on the element: the theme fade lives on the registered
+    // tokens (see themes.scss).
+    a {
+      color: var(--color-link);
+      text-decoration: none;
+      background-color: var(--color-link-bg);
+      box-shadow: inset 0 -1px 0 var(--color-link-line);
+      border-radius: 0.375rem;
+      // Padding is cancelled by the negative margin so the chip never
+      // shifts the surrounding text or opens gaps next to punctuation.
+      padding: 0.05em 0.2em;
+      margin-inline: -0.2em;
+      // Keep the chip's padding and radius on every line of a wrapped link.
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+
+      &:hover {
+        color: var(--color-link-hover);
+        background-color: var(--color-link-bg-hover);
+        box-shadow: inset 0 -2px 0 currentcolor;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-link);
+        outline-offset: 1px;
       }
     }
   }

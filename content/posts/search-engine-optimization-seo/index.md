@@ -6,9 +6,10 @@ title: Otimização dos Mecanismos de Busca (SEO)
 date: 2012-12-09T01:06:46+00:00
 description: SEO é o conjunto de técnicas que visam potencializar e melhorar o posicionamento de um site nos sites de resultados da busca orgânica, como o Google.
 categories:
-  - other
-tags: 
+  - business
+tags:
   - seo
+  - marketing
 ---
 
 Através de um conjunto de técnicas, métodos e estudos conhecido como **SEO** (do inglês "_Search Engine Optimization_" 
@@ -61,4 +62,4 @@ A figura abaixo exemplifica como é realizado o processo de SEO:
 * Deseja aumentar a quantidade de acessos ao seu website?
 
 > Se tiver interesse, entre em contato conosco através da nossa 
-[página de contato]({{< ref "contact/_index.md" >}} "Contato").
+[página do autor]({{< ref "authors/jpcercal/index.md" >}}).

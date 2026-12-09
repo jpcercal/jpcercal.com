@@ -37,8 +37,8 @@
   frontmatter, not the folder name, controls published URLs.
   `docs/bilingual-review.md` records the 71 completion
   translations and their individual commits/two review passes.
-  `content/search/`, `content/contact/` (each with
-  `_index.md` + `_index.en.md`), `content/authors/` (3 authors). The 404
+  `content/search/` (with
+  `_index.md` + `_index.en.md`), `content/authors/` (2 authors). The 404
   page is `layouts/404.html` — there is no `content/404.html`.
 - `assets/scss/` (13 files) — app styles (Dart Sass `@use` modules) +
   `syntax-highlight.scss` (Chroma onedark tokens verbatim from
@@ -87,19 +87,25 @@
   `theme-color`. Covered by 6 `e2e/smoke.spec.js` theme tests (2 of them
   are cover-fetch network guards — see decision #11; the 6th guards the
   404 page canvas in both themes).
-- `layouts/` (33 files) — `index.html`, `404.html` (title + italic
+- `layouts/` (34 files) — `index.html`, `404.html` (title + italic
   description with a requested-path echo via an inline client-side script
   filling `[data-error404-path]` + latest 10 posts via `post-card.html`),
   `alias.html`,
-  `robots.txt` (disallows `/search/`, `/contact/` + `/en/` variants),
-  `posts/single.html`, `authors/single.html`, `contact/list.html` (static
-  links, no form), `search/list.html`, `taxonomy/` + `_default/`
-  (+`_markup/render-image.html`), `design-system/`,
-  `shortcodes/ref.html`, `partials/` (18 files: `head.html`,
+  `robots.txt` (disallows `/search/` + `/en/` variant),
+  `posts/single.html`, `authors/single.html`, `search/list.html`, `taxonomy/` + `_default/`
+  (+`_markup/render-image.html`, `render-table.html` scroll wrapper: article tables scroll in their own box because `.article-content` clips overflow), `design-system/`,
+  `shortcodes/ref.html`, `partials/` (18 files + `footer/`: `head.html`,
   `head-assets.html` incl. theme init, `css.html` + `js.html` Hugo Pipes,
-  `navbar.html` incl. theme toggle, `footer.html` incl. `theme.js`,
+  `navbar.html` incl. theme toggle + same-page language switch
+  (`.AllTranslations` + pager suffix; rendered per page with `partial`,
+  never `partialCached`; templates calling `.Paginate` set the
+  `paginated` scratch flag first; `search.js` adds `?q=` to the
+  `[data-locale-switch]` links), `footer.html` incl. `theme.js`,
   `post-card.html`, head-meta-*/favicon/i18n-list/reading-time/word-count/
   author-*).
+- Post page blocks: `layouts/posts/single.html` calls `partials/post/article.html`;
+  the `.post--panels` skin in `assets/scss/post-blocks.scss` (bordered tinted panels for the byline and translations) uses the
+  `--color-rule` / `--color-panel` tokens.
 - `static/` — 3 root files plus the vendored `fonts/` directory: `CNAME` (prod `jpcercal.com`; must NOT ship
   to the staging branch) + `_headers` (Pages cache/security headers;
   replaces `_config.yml` semantics) + `_redirects` (`/posts/` -> `/` and
@@ -124,6 +130,12 @@
   `_index.md` (draft, sitemap-disabled), `tokens.md` (incl. dark tokens),
   `components.md`. Staging copies it to `content/design-system` and builds
   `--buildDrafts`; prod must never contain `public/design-system/`.
+- Site footer: `partials/footer.html` closes the page and renders
+  `partials/footer/centered.html` (centered brand, tagline, social buttons,
+  nav line, copyright), reading `footer/links.html` (localized via i18n +
+  `absLangURL`). Styled in `assets/scss/footer.scss` from theme tokens only
+  (`--color-ink-soft` text, `--color-border`). `body` is a flex column so
+  the footer sits at the bottom of short pages.
 - `bin/` holds 4 shell scripts plus `check-bilingual.py`: `build-images.sh` (native image
   pipeline: copy → oxipng/mozjpeg optimize → oxvg minify → resvg 512px
   covers) + `verify-pages.sh` (live-site gate suite run by the
@@ -136,23 +148,45 @@
   it derives the base URL from the output and works under PR subpaths too.
   (`fetch-vendor.sh` deleted with the last vendor
   clone; `watch.sh` deleted with the Grunt pipeline.)
-- `.github/workflows/ci.yml` — jobs in order: `image` (builds + pushes the
+- `.github/workflows/ci.yml` (`CI (main)`: push to main + bot `workflow_dispatch`
+  only, no `pull_request` trigger) — jobs in order: `image` (builds + pushes the
   Nix-built self-sufficient CI image to GHCR, consumed by immutable digest;
   downstream jobs
   run inside it and zero-install via `ln -s /opt/ci/node_modules`) →
   `build` (Playwright smoke first, clean prod build + lint/HTML/XML/links/
   artifact/LHCI gates, uploads the `public` artifact) →
-  `preview-staging` (PRs only: drafts + design-system + PR baseURL build,
+  `preview-staging` (bot-dispatched PRs only, `workflow_dispatch` with
+  `pull_request_number`: drafts + design-system + PR baseURL build,
   `public/CNAME` removed, `peaceiris/actions-gh-pages` publishes `pr-<n>/`
-  with `cname: staging.jpcercal.com`; presence check is a
-  `continue-on-error` file-existence assertion) + `deploy` (main pushes
+  with `cname: staging.jpcercal.com`; regular PR previews belong to
+  `pr-preview.yml`) + `deploy` (main pushes
   only: same container, downloads the artifact, idempotent project-create,
   exactly locked Wrangler 4.147.0 from npm/Nix, no action-installed CLI,
   Direct Upload) → `cloudflare-pages` (runs `bin/verify-pages.sh` against
   the live site with baked-Chromium `CHROME_PATH` + `LHCI_CHROME_FLAGS`;
   fails the workflow — it runs AFTER the deploy, it does not gate it).
-- `e2e/smoke.spec.js` — 17 tests (home/search/contact-static-links/EN +
+- `.github/workflows/pr-preview.yml` + `.github/scripts/` — per-PR preview at
+  `staging.jpcercal.com/pr-<n>/` (`pull_request` opened/synchronize/reopened/
+  closed, same-repo non-Dependabot PRs only, no repository secrets, per-PR
+  concurrency with cancel-in-progress). `classify` (PR files API +
+  `classify-pr.py`, explicit fail-closed allow-lists) picks `fast` (content/
+  layouts/assets/i18n/data/design-system/static/fonts/docs only: pull the
+  main-built `:latest` CI image, Hugo + `SKIP_IMAGE_OPTIMIZATION=1`
+  `bin/build-images.sh` + Pagefind, no Docker build, no checks) or `full`
+  (anything else: fully optimized build; the image is rebuilt `pr-<n>-<sha>`
+  only when Dockerfile/flake/package*.json/nix/** changed). The build jobs
+  have a read-only token and upload an artifact; only `publish` has
+  `contents: write` and runs `preview-pages.sh` against a sparse partial
+  `gh-pages` clone (push retries on race), `comment` keeps one sticky PR
+  comment, `cleanup` removes `pr-<n>/` on close using the script from `main`.
+  Its `gate` job is named `Build` and supplies the required status check
+  (`ci.yml` no longer runs on PRs; lint/validators/links/LHCI/e2e run only
+  after merge). Only `main` pushes move the `:latest` image tag. Full flow,
+  secrets and cleanup: `docs/ci-cd.md`.
+- `e2e/smoke.spec.js` — 18 tests (home/search/EN +
   real PT/EN Pagefind results + reciprocal translation/reference navigation +
+  9 same-page language-switch tests (post/pager/authors/taxonomy/term/
+  contact + search `?q=` carry-over) +
   404 layout + latest-posts content + 6 theme tests, 2 of them
   cover-fetch network guards + 3 font-delivery/fallback/CLS regressions);
   `e2e/visual.spec.js` snapshots are platform-specific and skipped on CI.
@@ -182,8 +216,8 @@
    waste the 100k req/day free quota; site is fully static).
 7. **No third-party comments; Cloudflare Web Analytics only**: Disqus
    (`cercal-io`) + GA4 removed outright per user scope decision
-   (`giscus` + Zaraz explicitly out of scope). Contact form likewise
-   removed (static links page). The single allowed tracker is the
+   (`giscus` + Zaraz explicitly out of scope). Contact form and
+   contact page likewise removed. The single allowed tracker is the
    cookieless Cloudflare Web Analytics beacon
    (`layouts/partials/analytics-cloudflare.html`, token in
    `config.yaml` params, renders only for the `jpcercal.com` host via
@@ -269,7 +303,7 @@
   All native tools come from the locked flake; `JPEGTRAN` is the exact Nix
   mozjpeg path. Do not replace it with a host libjpeg-turbo binary or add
   cargo/Homebrew/apt installation requirements back into local/CI docs.
-- `e2e/smoke.spec.js` (17 tests) runs in CI; `e2e/visual.spec.js` snapshots
+- `e2e/smoke.spec.js` (18 tests) runs in CI; `e2e/visual.spec.js` snapshots
   are platform-specific and skipped on CI (`test.skip(!!process.env.CI)`)
   — regenerate locally only, from fully-styled builds (`hugo server`
   with pipes). The Playwright webServer serves `public/` via

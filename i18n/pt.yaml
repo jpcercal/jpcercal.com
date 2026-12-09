@@ -6,12 +6,8 @@ next:
   other: "Próximo"
 noResultsFound:
   other: "Nenhum resultado encontrado"
-contact:
-  other: "Contato"
-contactInfo:
-  other: "Você pode entrar em contato por e-mail ou através de nossos perfis sociais"
 searchFor: 
-  other: "Procurar por"
+  other: "Pesquisar"
 searchForInfo:
   other: "Digite termos como \"PHP\" ou \"Javascript\". Os termos de busca são \"case-insensitive\". Você precisa informar pelo menos 3 caracteres para iniciar uma busca."
 searchForPlaceholder:
@@ -24,8 +20,6 @@ error404Suggestions:
   other: "Esta página não foi encontrada, mas que tal dar uma olhada nos artigos mais recentes?"
 wordCount:
   other: "{{ .WordCount }} palavras"
-resume:
-  other: "Currículo"
 facebook:
   other: "Facebook"
 linkedin:
@@ -47,19 +41,13 @@ categories:
 categoryDescription:
   other: "Confira rapidamente todos os posts da categoria {{ .category }} que foram publicados em nosso website."
 categoriesDescription:
-  other: "Confira todas as Categorias do jpcercal.com. PHP, Javascript, HTML, Devops, Estilo de vida,... em uma linguagem Simples e Descomplicada."
+  other: "Confira todas as Categorias do jpcercal.com. Engenharia, Notícias, Negócios e Estilo de vida, em uma linguagem Simples e Descomplicada."
 tags:
   other: "Marcadores"
 tagDescription:
   other: "Confira rapidamente todos os posts com marcador {{ .tag }} que foram publicados em nosso website."
 tagsDescription:
-  other: "Confira todos os Marcadores do jpcercal.com. AWS, Apple, Microsoft, Banco de dados, Notícias, Munique,... em uma linguagem Simples e Descomplicada."
-translations:
-  other: "Ler este conteúdo em"
-en:
-  other: "Inglês"
-pt:
-  other: "Português"
+  other: "Confira todos os Marcadores do jpcercal.com. Inteligência Artificial, PHP, Segurança, Linux, Arquitetura, Munique,... em uma linguagem Simples e Descomplicada."
 readingTime:
   one: "1 min de leitura"
   other: "{{ .Count }} min de leitura"
@@ -69,5 +57,21 @@ paginationNav:
   other: "Paginação de posts"
 localeNav:
   other: "Seleção de idioma"
-themeToggle:
-  other: "Alternar modo escuro"
+themeSwitchToDark:
+  other: "Mudar para o tema escuro"
+themeSwitchToLight:
+  other: "Mudar para o tema claro"
+themeStatusDark:
+  other: "Tema escuro ativado"
+themeStatusLight:
+  other: "Tema claro ativado"
+tableScrollRegion:
+  other: "Tabela rolável"
+footerNav:
+  other: "Navegação do rodapé"
+footerHome:
+  other: "Início"
+footerSearch:
+  other: "Buscar"
+footerTags:
+  other: "Marcadores"
