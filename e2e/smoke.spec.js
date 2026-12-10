@@ -15,6 +15,40 @@ test("english section renders", async ({ page }) => {
 	await expect(page).toHaveTitle(/jpcercal/);
 });
 
+for (const [route, label] of [
+	["/", "Pular para o conteúdo"],
+	["/en/", "Skip to content"],
+	["/en/case-sensitive/", "Skip to content"],
+	["/en/search/", "Skip to content"],
+	["/en/authors/", "Skip to content"],
+	["/en/authors/jpcercal/", "Skip to content"],
+	["/en/categories/", "Skip to content"],
+	["/en/tags/apple/", "Skip to content"],
+	["/404.html", "Pular para o conteúdo"],
+]) {
+	test(`skip link moves focus to the main landmark: ${route}`, async ({
+		page,
+	}) => {
+		await page.goto(route);
+		const main = page.getByRole("main");
+		await expect(main).toHaveCount(1);
+		const skip = page.getByRole("link", { name: label, exact: true });
+		await expect(skip).not.toBeInViewport();
+		// The search page autofocuses its field, so start from the top.
+		await page.evaluate(() => document.activeElement.blur());
+		await skip.focus();
+		await expect(skip).toBeInViewport();
+		await page.keyboard.press("Enter");
+		await expect(main).toBeFocused();
+	});
+}
+
+test("skip link is the first tab stop", async ({ page }) => {
+	await page.goto("/en/");
+	await page.keyboard.press("Tab");
+	await expect(page.locator(".skip-link")).toBeFocused();
+});
+
 test("pagination links are pills, Previous left and Next right", async ({
 	page,
 }) => {

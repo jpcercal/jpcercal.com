@@ -94,7 +94,8 @@
   `robots.txt` (disallows `/search/` + `/en/` variant),
   `posts/single.html`, `authors/single.html`, `search/list.html`, `taxonomy/` + `_default/`
   (+`_markup/render-image.html`, `render-table.html` scroll wrapper: article tables scroll in their own box because `.article-content` clips overflow), `design-system/`,
-  `shortcodes/ref.html`, `partials/` (18 files + `footer/`: `head.html`,
+  `shortcodes/ref.html`, `partials/` (18 files + `footer/`: `head.html` (ends with the skip link;
+  every layout wraps its content in `<main id="main" tabindex="-1">`),
   `head-assets.html` incl. theme init, `css.html` + `js.html` Hugo Pipes,
   `navbar.html` incl. theme toggle + same-page language switch
   (`.AllTranslations` + pager suffix; rendered per page with `partial`,
