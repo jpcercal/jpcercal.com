@@ -1,269 +1,370 @@
 # Accessibility audit — jpcercal.com (top 10 issues)
 
-Target: the live site `https://jpcercal.com` (PT) and `/en/`, which is built from
-`origin/main` @ `0de494132`; template/CSS claims below were checked against that
-same commit. Standard: WCAG 2.2 AA.
-Tools: axe-core 4.x via Playwright (Chromium), DOM/computed-style probes, manual
-keyboard tab-through, 320 px viewport, light + dark themes, PT + EN.
-Pages: home, post (rich post `revisiting-the-layout-and-the-blog-project`), search
-(with a real query), contact, authors, 404.
+Standard: WCAG 2.2 AA. Audited commit: `origin/main` @ `0de494132`.
 
-Raw data: `data/axe-*.json`, `data/audit-b.json`, `data/struct-*.json`.
-Screenshots: `evidence/`. Scripts as run: `scripts/*.cjs` (need Playwright and
-axe-core's `axe.min.js` next to the scripts' parent dir; `axe.min.js` is not
-committed because it is 560 KB of third-party code — take it from `axe-core` on npm).
-Reproduce any axe finding: open the page, inject axe, `await axe.run()`.
+Two passes:
 
-Ranking = (user impact × how many pages are affected) ÷ fix cost. No automated
-tool proves accessibility; items 1, 2, 6, 7, 9 are manual/semantic findings axe only
-partly catches. I did **not** test with a real screen reader (VoiceOver/NVDA);
-screen-reader statements are derived from the accessibility tree/markup.
+1. **Live site** (`https://jpcercal.com`, PT and EN): axe-core 4.x via Playwright
+   (Chromium), DOM/computed-style probes, keyboard tab-through, 320 px viewport, light
+   and dark themes. Pages: home, post (`revisiting-the-layout-and-the-blog-project`),
+   search, authors list, 404. Raw data: `data/axe-*.json`, `data/struct-*.json`,
+   `data/audit-b.json`.
+2. **Recheck on a local production build** of the same commit. It adds axe's
+   `target-size` rule (off by default), the author, category, categories and tags
+   pages, a 375 px viewport, and every English post with code. Every recipe below was
+   then applied to that build and measured again: axe reports **0 violations** on all
+   ten page types (desktop light, desktop dark, mobile light). Raw data:
+   `data/recheck.json` (`before` / `withFixes`).
+
+Screenshots: `evidence/`. In `data/axe-*.json` the `nodes` arrays are cut at 12 entries;
+`count` is the real total.
+
+**Not done:** no real screen reader (VoiceOver/NVDA), Safari or Firefox test.
+Screen-reader statements come from Chromium's accessibility tree. No automated tool
+proves accessibility.
+
+Ranking = (user impact × how many pages are affected) ÷ fix cost.
 
 ## Summary
 
 | # | Issue | Severity | WCAG | Scope |
 |---|-------|----------|------|-------|
 | 1 | No `<main>` landmark and no skip link | High | 2.4.1, 1.3.1 | every page |
-| 2 | Search input has no label; results are silent | High | 1.3.1, 3.3.2, 4.1.2, 4.1.3 | `/search/`, `/en/search/` |
-| 3 | Secondary text fails contrast (3.03:1, 2.67:1) | High | 1.4.3 | home, lists, search, header |
-| 4 | Links inside post text distinguished by colour only (2.8:1) | High | 1.4.1 | all posts |
-| 5 | Language switch: weak semantics, `href="#"`, bare "PT"/"EN" | Medium | 4.1.2, 2.4.4, 3.1.2 | header, every page |
-| 6 | Code blocks: line numbers in a layout table, read aloud | Medium | 1.3.1, 1.3.2 | posts with code |
-| 7 | Code-block syntax and line-number colours fail contrast | Medium | 1.4.3 | posts with code |
-| 8 | Targets under 24 px (brand, category, author, meta links) | Medium | 2.5.8 | home, lists, posts |
-| 9 | Redundant image alt text + unannounced new-window links | Medium | 1.1.1, 2.4.4, 3.2.5 (advisory) | cards, share buttons |
-| 10 | Heading/landmark structure: 404 levels, unnamed sections, `region` hits | Low–Medium | 1.3.1, 2.4.6 | 404, cards |
+| 2 | Search results are silent; input named only by its placeholder | High | 4.1.3, 3.3.2 | `/search/`, `/en/search/` |
+| 3 | Secondary text fails contrast (3.03:1, 2.67:1) | High | 1.4.3 | home, lists, search, author, header |
+| 4 | Links in post text: the non-colour cue is too faint (1.75:1) | Medium | 1.4.1 | all posts |
+| 5 | Language switch: dead `href="#"`, bare "PT"/"EN" | Medium | 2.4.4, 3.1.2 | header, every page |
+| 6 | Code blocks: line numbers are read aloud, focusable and indexed | Medium | 1.3.1, 1.3.2 | posts with code |
+| 7 | Code blocks inherit the inline-code red; numbers and comments too dark | Medium | 1.4.3 | 30 of 33 EN posts with code |
+| 8 | Stacked 22 px links | Medium | 2.5.8 | categories, tags and authors lists |
+| 9 | Redundant cover alt; share links untranslated and open new tabs silently | Low | 1.1.1, 3.1.2, 3.2.5 (AAA, advisory) | cards, search results, posts |
+| 10 | Headings: author page has no `h1`; flat 404 outline | Low–Medium | 1.3.1 | author page, 404 |
 
 What passes (so nobody "fixes" it): `lang` on `<html>` is correct per locale; every
-`<img>` has `alt`; the theme toggle has a name, state and live status, and is a real
-`<button>`; keyboard order follows visual order; focus is visible on all 12 tabbed
-stops checked (`focus-home-tab1-4.png`, `focus-toggle-crop.png`); wide tables scroll in
-a labelled, focusable wrapper; `prefers-reduced-motion` is respected; no horizontal
-page overflow at 320 px (`post-en-320.png`, `home-en-320.png`); dark theme has no
-axe contrast failures outside code blocks.
+`<img>` has `alt`; the theme toggle has a name and a live status, and is a real
+`<button>`; keyboard order follows visual order; focus is visible in both themes on the
+header and card links (the theme toggle draws its ring on the inner track, so the
+button's own `outline` reads as transparent); wide tables scroll in a labelled, focusable
+wrapper; `prefers-reduced-motion` is respected; no horizontal page overflow at 320 px
+(`post-en-320.png`, `home-en-320.png`); the dark theme has no axe contrast failures
+outside code blocks; copying code does not copy line numbers; the brand link, author
+link, card category and share buttons pass axe's `target-size` through size or spacing.
 
 ---
 
 ## 1. No `<main>` landmark and no skip link — High
 
-- **Where:** all pages (templates under `layouts/`: `index.html`, `posts/single.html`,
-  `search/list.html`, `404.html`, … all wrap content in `<section class="container">`;
-  `partials/head.html` + `navbar.html` emit no skip link).
-- **Evidence:** axe `landmark-one-main` (1 node, `html`) on all 5 pages and `region`
-  (12 nodes on home, 4 on post): `h1`, cards and share buttons live outside any
-  landmark (`data/axe-home-en.json`, `data/axe-post-en.json`). `struct-*.json`:
-  `skipCandidates` contains only the language links, `hasMain: false`. Repro: load
-  `/en/`, press Tab once → focus goes to "Search for"; there are 5 tab stops (search,
-  brand, theme toggle, 2 language links, GitHub corner) before the first post
-  (`focus-home-tab1..4.png`).
-- **Why:** keyboard and screen-reader users cannot jump to the content (rotor /
-  "main" shortcut absent) and must tab through the header on every page load.
-- **Fix:** wrap each template's content in `<main id="main">` and add, as the first
-  child of `<body>` (in `head.html`'s caller or the shared start of each layout):
-  ```html
-  <a class="skip-link" href="#main">{{ i18n "skipToContent" }}</a>
-  ```
-  ```scss
-  .skip-link { position:absolute; left:-9999px; }
-  .skip-link:focus { left:8px; top:8px; z-index:100; background:var(--color-surface);
-    color:var(--color-ink); padding:.5rem 1rem; outline:2px solid var(--color-ink); }
-  ```
-  Add `skipToContent` to `i18n/en.yaml` and `pt.yaml`. Keep `<header>`/`<footer>`
-  as they are. Add `tabindex="-1"` to `main` so focus lands there in Safari.
-- **Verify:** axe `landmark-one-main` and `region` clear; Tab → Enter on the skip
-  link moves focus into main (add an e2e test).
+- **Where:** every layout. List-type pages wrap their content in
+  `<section class="container">`; posts use `<article class="container">` in
+  `layouts/partials/post/article.html`. `partials/head.html` opens `<body>` with no
+  skip link.
+- **Evidence:** axe `landmark-one-main` on every page; `region` on 21 nodes on home and
+  4 on the post. Six tab stops (search, brand, theme toggle, two language links, GitHub
+  corner) come before the first post (`data/audit-b.json` → `tab-home`,
+  `focus-home-tab1..4.png`).
+- **Why:** keyboard and screen-reader users cannot jump to the content and must tab
+  through the header on every page load.
+- **Fix:**
+  1. In `partials/head.html`, right after `<body>` (one edit covers every page):
+     ```html
+     <a class="skip-link" href="#main">{{ i18n "skipToContent" }}</a>
+     ```
+  2. **Wrap** the existing container in `<main id="main" tabindex="-1">…</main>` in
+     `index.html`, `404.html`, `search/list.html`, `authors/single.html`,
+     `_default/taxonomy.html`, `_default/terms.html`, `taxonomy/authors.terms.html`,
+     `design-system/{list,single}.html`, and around the `post/article.html` call in
+     `posts/single.html`. Do not *replace* `<section>` with `<main>`: `article.scss`
+     scopes the author header under `article, section { header … }`, so the author page
+     loses its fonts and colours.
+  3. Add `skipToContent` to `i18n/en.yaml` and `i18n/pt.yaml`, and:
+     ```scss
+     .skip-link {
+       position: absolute;
+       left: -9999px;
 
-## 2. Search input has no label; results are not announced — High
+       &:focus {
+         left: 8px;
+         top: 8px;
+         z-index: 100;
+         padding: 0.5rem 1rem;
+         background: var(--color-surface);
+         color: var(--color-ink);
+         outline: 2px solid var(--color-ink);
+       }
+     }
 
-- **Where:** `layouts/search/list.html` (`<input id="search" … autofocus placeholder=…>`),
-  `assets/js/search.js` (replaces `#search-results.innerHTML` silently).
-- **Evidence:** `data/audit-b.json` → `search.labels: []`, `search.after.resultsEl:
-  "DIV#search-results … role=null live=null"`. Screenshot `search-results.png`: no
-  visible label; the instructions are a bullet list above the field, not associated
-  to it. Repro: open `/en/search/`, type "layout" — nothing is announced; only the
-  placeholder (which disappears on typing) names the field.
-- **Why:** an input named only by its placeholder is announced inconsistently and
-  has no persistent name; screen-reader users get no feedback that results (or
-  "no results") appeared. `autofocus` additionally skips the page title/heading
-  for SR users arriving on the page.
+     main:focus {
+       outline: none;
+     }
+     ```
+- **Verify:** axe `landmark-one-main` and `region` clear; Tab then Enter moves focus to
+  `#main`, and the next Tab reaches the first post (add an e2e test).
+
+## 2. Search results are silent; the input is named by its placeholder — High
+
+- **Where:** `layouts/search/list.html`, `assets/js/search.js`.
+- **Evidence:** `data/audit-b.json` → `search.labels: []`, and `#search-results` has no
+  `role` or `aria-live`. The field's accessible name is the placeholder,
+  `Example "PHP" or "Javascript".` (`search-focus.png`, `search-results.png`). axe's
+  `label` rule accepts a placeholder, so it passes today and cannot verify this fix.
+- **Why:** nothing tells a screen-reader user that results, or no results, appeared, and
+  the field's name is an example rather than a label.
 - **Fix:**
   ```html
   <form role="search" onsubmit="return false;">
-    <label for="search" class="font-size-h6">{{ i18n "searchFor" }}</label>
-    <ul id="search-hint" class="search-info">…</ul>
-    <input id="search" type="search" aria-describedby="search-hint" autocomplete="off" …>
+    <label class="sr-only" for="search">{{ i18n "searchFor" }}</label>
+    <ul id="search-hint" class="search-info mt-6 mb-6">…</ul>
+    <input id="search" type="search" aria-describedby="search-hint" …>
   </form>
   <div id="search-status" class="sr-only" role="status"></div>
-  <div id="search-results" aria-live="off"></div>
+  <div id="search-results" class="mt-6 mb-4"></div>
   ```
-  In `search.js`, after rendering write `"N results"` / `"No results"` (localised via
-  `i18n.js`) into `#search-status`. Remove `autofocus` (or keep it only if the
-  heading is still read first; prefer removal). Drop the mid-sentence “quotes” around
-  the no-results message or keep it as plain text.
-- **Verify:** axe `label` passes and the accessibility tree shows the input named
-  "Search for"; Playwright asserts `#search-status` text after a query.
+  The label is `sr-only` because the `<h1>` right above already shows the same words. In
+  `search.js`, after rendering, write "5 results found" / "1 result found" / "No results
+  found" into `#search-status`, using new keys in its `createTranslator` map.
+  `autofocus` can stay: this page exists only to search, and the field now has a name.
+- **Verify:** Playwright finds `getByRole("searchbox", { name: "Search for" })`
+  ("Pesquisar" in PT) and asserts the `#search-status` text with and without results.
 
 ## 3. Secondary text fails colour contrast — High
 
-- **Where:** post-card date/word count/reading time/category (`#949494` on `#fff` =
-  **3.03:1**), inactive language link (`#9e9e9e` on `#fff` = **2.67:1**), search help
-  list (3.03:1). Source: `--color-muted` = `adjust($fontColor, $lightness: 50%)` and
-  `--color-locale-idle` = `…55%` in `assets/scss/themes.scss`.
-- **Evidence:** axe `color-contrast` serious, 12 nodes on home EN/PT, 41 nodes in the
-  dark-theme post scan and search page (`data/axe-home-*.json`,
-  `data/audit-b.json`). Visible in `home-en-light.png` (grey "Oct 22, 2026 · 1371
-  words", grey "Engineering", grey "Portuguese").
-- **Why:** 4.5:1 is required for text this size (16 px regular); low-vision users and
-  anyone in sunlight cannot read dates or the language option, and the inactive
-  language link is a control.
-- **Fix:** darken to ≥4.5:1 on white, e.g. `--color-muted: #595959` (7:1) and
-  `--color-locale-idle: #5c5c5c` in light mode; verify the dark variants
-  (`rgba(255,255,255,.6)`/`.55` on `#191919` ≈ 6–7:1, already fine). Prefer setting
-  hex tokens over `adjust(...)` so the ratio is reviewable. Keep the "idle" language
-  differentiated by weight/underline rather than lightness.
-- **Verify:** axe `color-contrast` returns 0 on `/`, `/en/`, `/en/search/`; add a
-  contrast check to the LHCI/axe step.
+- **Where:** `assets/scss/themes.scss`, light tokens. `--color-muted` renders as `#949494`
+  (**3.03:1**): card date, word count, reading time and category, author bio, search
+  hints and placeholder. `--color-locale-idle` renders as `#9e9e9e` (**2.67:1**): the
+  inactive language link.
+- **Evidence:** axe `color-contrast`, desktop light: 41 nodes on home (EN and PT), 41 on
+  404, 9 on search with results, 243 on the author page. 0 in the dark theme
+  (`data/recheck.json`, `home-en-light.png`).
+- **Why:** text this size needs 4.5:1, and the inactive language link is a control.
+- **Fix:** in `$light-tokens` set `"muted": #6b6b6b` and `"locale-idle": #6b6b6b`
+  (5.33:1 on white, 4.59:1 on the `#eee` hover fill). Going darker costs distinctions the
+  design uses: `#595959` is almost `--color-ink-soft`, and anything darker than about
+  `#5f5f5f` inverts the language link's hover. Leave the dark tokens alone. Update the
+  `--color-muted` row in `design-system/tokens.md` and the "~3:1 on white" comment in
+  `article.scss`.
+- **Verify:** axe `color-contrast` returns 0 on `/`, `/en/`, `/en/search/`, 404 and the
+  author page.
 
-## 4. In-text links distinguished by colour only — High
+## 4. Links in post text: the non-colour cue is too faint — Medium
 
-- **Where:** post body links (`assets/scss/article.scss`, `.article-content a`:
-  `color: var(--color-link); text-decoration: none; box-shadow: inset 0 -1px 0
-  var(--color-link-line)`).
-- **Evidence:** axe `link-in-text-block` serious, 12 nodes on the rich post (e.g.
-  "Wordpress", "LAMP", "Docker"): link `#0969da` vs surrounding text `#292929` =
-  **2.8:1**, need 3:1, and `data/audit-b.json` `post-misc.links` shows
-  `td: "none"`. Repro: open the post, hover away — links read as slightly blue text.
-- **Why:** users who cannot distinguish hue cannot find the links in a paragraph
-  (WCAG 1.4.1). The 1px inset line is a faint background-colour effect, not a
-  dependable text decoration.
-- **Fix:** restore a real underline: `text-decoration: underline;
-  text-decoration-thickness: .08em; text-underline-offset: .18em;` (the faint
-  `box-shadow` can stay as hover polish). Alternatively, raise link/text contrast to
-  ≥3:1 *and* keep a non-colour cue; underline is simpler and covers dark mode too.
-- **Verify:** axe `link-in-text-block` clears; check dark theme.
+- **Where:** `assets/scss/article.scss`, `.article-content a`.
+- **Evidence:** links are tinted, rounded chips with a 1 px bottom line
+  (`post-en-light.png`), and that line is the documented non-colour cue. It is
+  `--color-link-line` at 40 % opacity, about **1.75:1** against the chip. Link against
+  text is 2.8:1 in light and 2.64:1 in dark (3:1 needed without another cue). axe
+  `link-in-text-block`: 15 nodes on the post in each theme. axe does not count
+  `box-shadow` as a cue.
+- **Why:** readers with low vision or poor colour perception depend on a line they can
+  barely see.
+- **Fix:** keep the chip and swap the shadow line for a real underline:
+  ```scss
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+  // remove: box-shadow: inset 0 -1px 0 var(--color-link-line);
+
+  &:hover {
+    text-decoration-thickness: 0.14em; // replaces the 2px box-shadow
+  }
+  ```
+  `--color-link-line` is then unused: drop it from `themes.scss` and `tokens.md`.
+  **This breaks two existing tests** ("post body links use the GitHub accent in the
+  light/dark theme"), which assert the `box-shadow`. Change them to assert
+  `textDecorationLine === "underline"` in the same PR.
+- **Verify:** axe `link-in-text-block` clears in both themes; the two updated tests pass.
 
 ## 5. Language switch: weak semantics — Medium
 
-- **Where:** `layouts/partials/navbar.html` language list (`<a … aria-current="true"
-  href="#">` for the current language; the mobile twin links are bare "PT"/"EN" with
-  only a `title`; the whole `<nav aria-label="Language selection">` also contains
-  the theme toggle and the status live region).
-- **Evidence:** `struct-home-en.json` → `langSwitch`: links with `aria: null`; tab
-  order in `data/audit-b.json` shows the active language as a focus stop with
-  `href: "#"`. `focus-toggle-crop.png` shows the control.
-- **Why:** `aria-current="true"` is valid but `"page"` is the expected value for the
-  current-page link; `href="#"` reloads the page top and is an empty-looking link;
-  "PT"/"EN" are announced as letters, with the title (not exposed by all SRs) as the
-  only expansion; the language nav name misdescribes the theme button.
-- **Fix:** current language → `<span aria-current="page">English</span>` (not a
-  link); alternate language → `<a href=… hreflang="pt" lang="pt">` with visible text
-  "Português" (set `lang` so SRs pronounce it) and, for the short form,
-  `aria-label="Português"` + `abbr`/`aria-hidden` split, or use a single link whose
-  text is resized with CSS instead of two DOM copies. Move the theme toggle and its
-  `role=status` out of the language `<nav>` into a plain `<div>`.
-- **Verify:** the accessibility tree lists one language link with a full name;
-  `e2e/smoke.spec.js` translation tests still pass.
+- **Where:** `layouts/partials/navbar.html`, `assets/scss/header.scss`.
+- **Evidence:** the current language is a focusable `<a href="#">`
+  (`data/audit-b.json` → `tab-home`). Below `lg`, the links are named only "PT"/"EN". The
+  other language is written in the page's language ("Portuguese" on EN pages). The
+  `<nav aria-label="Language selection">` also contains the theme toggle and its status
+  region (`focus-toggle-crop.png`).
+- **Why:** a dead link is announced as a link, readers look for their language by its own
+  name, and the landmark name misdescribes the theme button.
+- **Fix:**
+  1. Current language: `<span aria-current="true" lang="…">`, not a link.
+  2. Other language: one link instead of two copies, with the language's own name
+     (`index (index $locales $lang).title $lang` already returns it):
+     ```html
+     <a href="…" hreflang="pt" lang="pt" data-locale-switch><span class="lg:hidden">PT<span class="sr-only">, </span></span><span class="sr-only lg:not-sr-only">Português</span></a>
+     ```
+     Do not use `aria-label="Português"` on a link that shows "PT": the name would no
+     longer contain the visible text (WCAG 2.5.3).
+  3. Put the theme toggle and its `role="status"` in a plain wrapper `<div>` beside the
+     `<nav>`. In `header.scss`, move the `.header-end nav` rules to that wrapper and
+     change `.locale-list-item a` to `.locale-list-item > *`, so the `<span>` keeps the
+     pill style.
+- **Verify:** the accessibility tree shows one link, "Português" on desktop and
+  "PT, Português" on mobile; no overflow at 320 px; the language-switch e2e tests pass.
 
-## 6. Code blocks: line numbers are a layout table and get read aloud — Medium
+## 6. Code blocks: line numbers are read aloud, focusable and indexed — Medium
 
-- **Where:** Hugo Chroma config `config.yaml` (`lineNos: true`,
-  `lineNumbersInTable: true`) → every highlighted block is
-  `<table class="lntable"><tr><td class="lntd">…<span class="lnt">1</span>…</td><td>
-  <pre>…`.
-- **Evidence:** `data/audit-b.json` → `post-misc.tables: 1`, `lnt: 13` on the rich post;
-  `post-en-320.png`/`post-en-light.png`. A screen reader encounters "table, 1 row, 2
-  columns", then the numbers 1…13, then the code.
-- **Why:** the numbers are decoration; reading them before the code (and announcing a
-  data table that is not data) slows and confuses SR users, and copy/paste includes
-  numbers.
-- **Fix:** switch to `lineNumbersInTable: false` (inline numbers) and make them
-  non-selectable/non-readable via CSS counters (`.ln { user-select:none }` — or
-  generate numbers with `counter-increment` on `.line::before`, which most screen
-  readers skip), or set `role="presentation"` on the table via a render hook
-  (`layouts/_default/_markup/render-codeblock.html`). Give the scrollable `<pre>` an
-  accessible name/role (it has `tabindex=0`, `role=null`, `label=null` in
-  `post-misc.pre`) e.g. `role="region" aria-label="Code"` — same pattern as
-  `render-table.html`.
-- **Verify:** accessibility tree no longer reports a table in code blocks.
+- **Where:** Chroma with `lineNos: true` and `lineNumbersInTable: true` in `config.yaml`
+  puts every highlighted block in `<table class="lntable">`.
+- **Evidence:** the accessibility tree has a table whose first cell is
+  "1 2 3 … 13", followed by the code (`code-en-320.png`). Both `<pre>` elements have
+  `tabindex="0"`, so each block is two tab stops, one of them only numbers
+  (`data/audit-b.json` → `post-misc.pre`). Pagefind indexes the numbers too: search
+  excerpts read "1 2 3 4 5 public function…" (`search-results.png`).
+- **Why:** the numbers are decoration. They delay the code for screen-reader users, add a
+  useless tab stop per block and pollute search excerpts for everyone.
+- **Fix:** add `layouts/_default/_markup/render-codeblock.html`:
+  ```go-html-template
+  {{- $html := (transform.HighlightCodeBlock .).Wrapped -}}
+  {{- $html = replace $html `<table class="lntable">` `<table class="lntable" role="presentation">` -}}
+  {{- $html = replaceRE `<td class="lntd">\s*<pre tabindex="0" class="chroma"><code><span class="lnt` `<td class="lntd" aria-hidden="true" data-pagefind-ignore><pre class="chroma"><code><span class="lnt` $html -}}
+  {{- $html | safeHTML -}}
+  ```
+  It matches Chroma's exact markup, so re-check it when Hugo is upgraded. Approaches that
+  do not work:
+  - `lineNumbersInTable: false` mixes the numbers into the code
+    ("1 --- 2 draft: false 3 author…");
+  - CSS counters are still exposed in Chromium's accessibility tree;
+  - `role="region" aria-label="Code"` on every block creates identical landmarks (axe
+    `landmark-unique`).
+
+  Land it after #1: without a `<main>`, `role="presentation"` raises axe's `region` count
+  on the post from 4 to 50.
+- **Verify:** the accessibility tree shows only the code; one tab stop per block; search
+  excerpts have no number runs.
 
 ## 7. Code colours fail contrast — Medium
 
-- **Where:** `assets/scss/syntax-highlight.scss` (Chroma `onedark` verbatim on
-  `#252930`).
-- **Evidence:** axe `color-contrast` in post scans: line numbers `#55595f` = **2.08:1**,
-  string/literal red `#bd4147` = **2.8:1** (`data/axe-post-en.json`,
-  `data/audit-b.json` `axe-dark-post`: 4 nodes in dark theme, 12 in light). Axe
-  reports it against the `text-shadow` colour; the foreground/background pair
-  alone still falls under 4.5:1 for the line numbers.
-- **Why:** code is the content on a technical blog; low-vision readers lose strings
-  and numbers.
-- **Fix:** keep the onedark look but override failing tokens: line numbers
-  `#9aa0a6` (≈6.4:1 on `#252930`), `.chroma .s*`/`.l` red → `#e06c75` (≈4.9:1);
-  verify each Chroma class used in the site's posts with axe or a contrast script.
-- **Verify:** axe on the rich post returns no `color-contrast` nodes.
+- **Where:** `assets/scss/syntax-highlight.scss`, on `$syntax-bg` `#282c34`.
+- **Evidence:** three causes. axe found 530 failing nodes in the light theme, in 30 of the
+  33 English posts with code, and 339 in the dark theme (`data/recheck.json`,
+  `code-en-light.png`, `code-en-320.png`):
+  - **Inherited red** `#bd4147` (2.67:1, light theme only). It is not a One Dark colour:
+    `.article-content code` sets `--color-code-fg`, meant for inline code, and
+    `div.highlight code` never resets it. Any text Chroma leaves untokenised turns red, in
+    79 of 122 blocks.
+  - **Line numbers** `#55595f` (1.99:1), both themes.
+  - **Comments** `#7f848e` (3.73:1), both themes.
+- **Why:** code is the content on a technical blog, and comments often carry the
+  explanation.
+- **Fix:** reset the inherited colour in the existing `div.highlight code` rule:
+  ```scss
+  code {
+    color: inherit; // .chroma's #abb2bf, 6.57:1
+    background-color: transparent;
+  ```
+  and add overrides *below* the generated block, which stays verbatim:
+  ```scss
+  .chroma .ln, .chroma .lnt { color: #9aa0a6 } /* 5.30:1 */
+  .chroma .c, .chroma .ch, .chroma .cm, .chroma .c1, .chroma .cs,
+  .chroma .cp, .chroma .cpf { color: #949ba6 } /* 5.00:1 */
+  ```
+  Leave `.s*` alone: strings are already green (`#98c379`) and pass.
+- **Verify:** axe `color-contrast` returns 0 inside `div.highlight` on every post with
+  code, in both themes. One post is not enough: the rich post has no comments.
 
-## 8. Small interactive targets — Medium
+## 8. Stacked 22 px links — Medium
 
-- **Where:** header brand link `jpcercal.com` **141×19 px**, post-card category
-  `Engineering` **65×19**/96×34, post author link **112×22**
-  (`data/audit-b.json` → `post-misc.small`; `tab-home` sizes).
-- **Evidence:** measured bounding boxes above; the theme toggle (68×44) and search
-  link (122×36) are fine.
-- **Why:** WCAG 2.2 SC 2.5.8 requires ≥24×24 CSS px (or 24 px spacing) for
-  standalone links; these are hard to hit on touch.
-- **Fix:** add `min-height: 24px; display:inline-flex; align-items:center;
-  padding-block: .25rem` (and `min-height:44px` on mobile) to `.brand`,
-  `.post-card--category`, `.author a`, `.article-share-buttons a`; in-sentence links
-  are exempt.
-- **Verify:** Playwright asserts bounding boxes ≥24×24 for those selectors.
+- **Where:** the post links in `/categories/`, `/tags/` and `/authors/`
+  (`_default/terms.html`, `taxonomy/authors.terms.html`, `assets/scss/post-list.scss`).
+- **Evidence:** axe `target-size` on desktop: 76 nodes on `/en/categories/`, 198 on
+  `/en/tags/`, 77 on `/en/authors/`. It returns 0 on every other page checked
+  (`data/recheck.json`, `tags-en-light.png`).
+- **Why:** SC 2.5.8 needs 24×24 CSS px or equivalent spacing. These links are 22 px high
+  and stacked with no gap, so a tap easily opens the wrong post.
+- **Fix:** in `post-list.scss`:
+  ```scss
+  li a {
+    display: inline-block;
+    line-height: 24px;
+  }
+  ```
+  Do not set `display` on `.post-card--category`: it relies on Tailwind's
+  `hidden md:inline`, unlayered SCSS always wins over layered utilities, and the badge
+  would reappear on phones on top of the post titles.
+- **Verify:** axe with `target-size` enabled returns 0 on the three lists, desktop and
+  mobile.
 
-## 9. Redundant alt text and unannounced new-window links — Medium
+## 9. Redundant alt text; share links — Low
 
-- **Where:** `layouts/partials/post-card.html` (cover `<img alt="{{ .Title }}">`
-  next to the `<h2><a>{{ .Title }}</a></h2>`); `layouts/posts/single.html` share links
-  (`target="_blank"`, `title="Share on …"`, no `rel`, no new-tab notice).
-- **Evidence:** `struct-home-en.json` `imgs.total: 21`, `emptyAlt: 0` (every card
-  cover has a non-empty alt equal to the title, directly above the same title in
-  the `<h2>` link); `post-misc.share`: three links with `target:_blank`, `rel:""`.
-  (Not tested with a real screen reader; the duplication follows from the markup.)
-- **Why:** duplicated announcements for each of the 10 cards per page; the cover is
-  decorative, and the share links change context without warning (3.2.5/ G201,
-  advisory) — users are surprised by a new tab, especially on touch/SR.
-- **Fix:** cover images → `alt=""` (decorative); share links → add
-  `rel="noopener noreferrer"` and append visually hidden text “(opens in a new
-  window)” via i18n; keep the `alt="Share on Facebook"` text on the icon as the link
-  name.
-- **Verify:** SR/AT tree shows one name per card; share link names end with the
-  new-window cue.
+- **Where:** covers in `layouts/partials/post-card.html` **and** `renderHtml` in
+  `assets/js/search.js`, which must stay the same shape; share links in
+  `layouts/partials/post/article.html`.
+- **Evidence:** every cover's `alt` repeats the title in the heading link beside it. Home
+  has 21 `<img>`: 10 light/dark cover pairs, one of each pair rendered, plus the GitHub
+  corner. The three share links have `target="_blank"` with no cue, and their names are
+  hard-coded in English on Portuguese pages.
+- **Why:** each card is announced twice, Portuguese readers hear "Share on Facebook", and
+  the new tab comes as a surprise.
+- **Fix:** `alt=""` on the covers in both files. For the share links, add an i18n
+  `shareOn` key (`Share on {{ .Network }}` / `Compartilhar no {{ .Network }}`) for `alt`
+  and `title`, and after each icon
+  `<span class="sr-only"> {{ i18n "opensInNewTab" }}</span>`. Dropping `target="_blank"`
+  is simpler if new tabs are not important. `rel="noopener"` is optional: current browsers
+  imply it. The LinkedIn link also still uses `http://`.
+- **Verify:** share links are named "Compartilhar no Facebook (abre em uma nova aba)" on
+  PT pages; covers are absent from the accessibility tree on home and in search results.
 
-## 10. Heading and landmark structure — Low–Medium
+## 10. Heading structure — Low–Medium
 
-- **Where:** `layouts/404.html` (`<h1>`, then `<h2>` "Suggestions", then 10
-  `post-card`s each with their own `<h2>` — siblings of the label heading rather than
-  children), `layouts/partials/post-card.html` (`<article><div class="flex">…
-  <header>` repeated 10×), `<section class="container">` without an accessible name,
-  `layouts/search/list.html` (`<h1>Search for</h1>` plus no heading for results).
-- **Evidence:** `struct-home-en.json` landmark list: 10 repeated `header.flex-col`
-  inside articles; 404 heading outline in `404-light.png`; axe `region`.
-- **Why:** SR heading navigation shows the 404 suggestions as 11 equal-level h2s;
-  nothing says that the 10 posts belong to "Suggestions".
-- **Fix:** give the card heading level a parameter (`dict "headingLevel" 3`) on 404
-  so cards render `<h3>`; replace `<section class="container">` by `<main
-  id="main" class="container">` (ties in with #1); use `<section
-  aria-labelledby="…">` only where a visible heading exists; optionally add
-  `<h2 class="sr-only">Results</h2>` to the search results container.
-- **Verify:** heading outline: 404 = h1 → h2 → 10×h3; axe `heading-order` and
-  `region` pass.
+- **Where:** `layouts/authors/single.html`, `layouts/404.html`,
+  `layouts/partials/post-card.html`.
+- **Evidence:** the author page has no `<h1>` (axe `page-has-heading-one`). The author's
+  name is an `<h2>` at the same level as every post card, inside a dead `<a href="#">`
+  (`author-en-light.png`). On the 404 page the suggestions heading and its 10 cards are 11
+  sibling `<h2>`s (`404-light.png`).
+- **Why:** heading navigation is how many screen-reader users scan a page. The author page
+  has no top level, and nothing says the 404 cards belong to the suggestions.
+- **Fix:**
+  1. Author page: `<h1 class="font-size-h6 mt-0 mb-0 author-name">{{ $author.name }}</h1>`
+     without the link, and `a.author-name` → `.author-name` in `article.scss`.
+  2. `post-card.html` receives the page itself today, so a heading level needs a new
+     context. Start it with `{{ $level := .headingLevel | default 2 }}{{ with .page }}`,
+     close it with `{{ end }}`, and print the tags with
+     `` {{ printf `<h%d class="mt-0 mb-0 font-size-h4">` $level | safeHTML }} `` and
+     `` {{ printf `</h%d>` $level | safeHTML }} ``.
+  3. Update **all four** callers: `(dict "page" .)` in `index.html`, `authors/single.html`
+     and `_default/taxonomy.html`; `(dict "page" . "headingLevel" 3)` in `404.html`.
+- **Verify:** author page = h1 → h2 cards; 404 = h1 → h2 → 10×h3. Assert the outline in
+  e2e: axe's `heading-order` already passes today.
 
 ---
 
 ## Suggested fix order
 
-1. #1 + #10 (one template pass, `<main>` + skip link).
-2. #3 + #4 + #7 (token/CSS-only: ≈ 15 lines in `themes.scss`, `article.scss`,
-   `syntax-highlight.scss`).
-3. #2 (small JS + template).
-4. #5, #6, #8, #9 (templates + CSS).
-5. Add `@axe-core/playwright` scans of `/`, `/en/`, a post, search and the 404 page
-   to `e2e/smoke.spec.js` (CI) so regressions fail the build — there is no
-   axe gate in the current e2e suite.
+1. #1 + #10 (one template pass).
+2. #3 + #4 + #7 + #8 (CSS only, plus the two test assertions in #4).
+3. #6 (after #1) and #2.
+4. #5, #9.
+5. Keep it fixed. `e2e/smoke.spec.js` and LHCI run only after merge (`ci.yml`, push to
+   `main`), so an axe scan there blocks the deploy, not the PR. Options, cheapest first:
+   - raise LHCI's `categories:accessibility` from `warn` to `error` (it already runs axe,
+     on three URLs);
+   - add axe scans with `target-size` enabled to the smoke suite. A new
+     `@axe-core/playwright` dependency means updating `package-lock.json` and
+     `npmDepsHash` (see `AGENTS.md`).
+
+With all recipes applied (including the test change in #4), `html-validate` passes and the
+smoke suite has 45 passes and one failure, the slow-webfont test, which also fails on the
+unmodified commit on the same machine (macOS). Regenerate the visual snapshots locally.
+
+## Reproduce
+
+`axe-core` is already in `node_modules` (a dependency of LHCI). From the repo root, in the
+dev shell:
+
+```bash
+node - <<'JS'
+const { chromium } = require("playwright");
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ colorScheme: "light" });
+  for (const path of ["/en/", "/en/tags/", "/en/authors/jpcercal/"]) {
+    await page.goto(`https://jpcercal.com${path}`);
+    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+    const { violations } = await page.evaluate(() =>
+      axe.run({ rules: { "target-size": { enabled: true } } }),
+    );
+    console.log(path, violations.map((v) => `${v.id}: ${v.nodes.length}`));
+  }
+  await browser.close();
+})();
+JS
+```

@@ -201,44 +201,6 @@
    ]
   }
  ],
- "axe-contact": [
-  {
-   "id": "color-contrast",
-   "impact": "serious",
-   "count": 1,
-   "nodes": [
-    {
-     "t": ".lg\\:inline.hidden[href=\"https://jpcercal.com/en\"]",
-     "h": "<a href=\"https://jpcercal.com/en\" class=\"hidden lg:inline\">Inglês</a>",
-     "s": "  Element has insufficient color contrast of 2.67 (foreground color: #9e9e9e, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
-    }
-   ]
-  },
-  {
-   "id": "landmark-one-main",
-   "impact": "moderate",
-   "count": 1,
-   "nodes": [
-    {
-     "t": "html",
-     "h": "<html lang=\"pt\" prefix=\"og: http://ogp.me/ns# fb: http://ogp.me/ns/fb#\" itemscope=\"\" itemtype=\"http://schema.org/WebPage\" data-theme=\"light\" style=\"color-scheme",
-     "s": "  Document does not have a main landmark"
-    }
-   ]
-  },
-  {
-   "id": "region",
-   "impact": "moderate",
-   "count": 1,
-   "nodes": [
-    {
-     "t": "section",
-     "h": "<section class=\"container\">",
-     "s": "  Some page content is not contained by landmarks"
-    }
-   ]
-  }
- ],
  "axe-404": [
   {
    "id": "color-contrast",
