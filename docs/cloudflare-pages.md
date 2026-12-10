@@ -35,10 +35,17 @@ deploy with the real Cloudflare message.
 
 ## Concurrency and timeouts
 
-`deploy` uses the `cloudflare-pages-production` concurrency group with
-`cancel-in-progress: false`: deploys run one at a time, a running upload is
-never killed, and only the newest queued run survives. All jobs have
-`timeout-minutes`.
+Pushes to `main` queue as whole `ci.yml` runs, so commits are deployed in order.
+A running pipeline is never cancelled, and only the newest waiting run is kept:
+after several quick merges, the ones in between are skipped and the latest commit
+is deployed last. The cost is that a merge can wait for one full pipeline.
+
+A lock on the `deploy` job alone would not be enough, because deploys would still
+run in the order the builds finish. Bot and manual runs have their own groups,
+where a newer run replaces the older one.
+
+All jobs have `timeout-minutes`. The `image` job gets 60 minutes because a nixpkgs
+update rebuilds the whole toolchain.
 
 ## Headers (`static/_headers`)
 

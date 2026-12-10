@@ -13,6 +13,16 @@ on:
         type: string
         default: ""
 
+# Pushes to main queue as whole runs, so production is deployed in commit order.
+# A lock on `deploy` alone is not enough: deploys would still run in the order
+# the builds finish, and an older commit could go live last. A running pipeline
+# is never cancelled (a half-finished deploy is worse), and GitHub keeps only
+# the newest waiting run. Bot and manual runs use their own groups, where a
+# newer run replaces the older one.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+
 env:
   BASE_URL: https://jpcercal.com/
   STAGING_HOST: https://staging.jpcercal.com
@@ -29,7 +39,8 @@ jobs:
   image:
     name: CI image (GHCR)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # A nixpkgs update rebuilds the whole toolchain and has taken 40 minutes.
+    timeout-minutes: 60
     outputs:
       digest: ${{ steps.image.outputs.digest }}
     permissions:
@@ -248,12 +259,6 @@ jobs:
     name: Deploy to Cloudflare Pages (prod)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Serialize production deploys: a slower older run must never publish over
-    # a newer one. Never cancel a running deploy (half-uploaded is worse); GitHub
-    # keeps only the newest pending run, so the latest commit still wins.
-    concurrency:
-      group: cloudflare-pages-production
-      cancel-in-progress: false
     needs: [build, image]
     # Only deploy from main pushes, never from PRs.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

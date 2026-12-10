@@ -31,8 +31,9 @@ P3 = polish. Effort: S under 1h, M a few hours.
 **1. Production deploys can run out of order or in parallel.**
 `ci.yml` has no `concurrency` block. Two quick merges run two pipelines;
 the slower one can finish `deploy` last and publish older content over newer.
-Fix: top-level `concurrency: { group: ci-main-${{ github.ref }}, cancel-in-progress: false }`
-(do not cancel, a half-finished deploy is worse), or at least on `deploy`.
+Fix: a top-level `concurrency` group that queues pushes to `main` without
+cancelling them (a half-finished deploy is worse). A group on `deploy` alone is
+not enough: deploys would still run in the order the builds finish.
 Keep PR-dispatch runs in a separate group. Effort S.
 
 **2. No security headers beyond two.**
@@ -77,7 +78,7 @@ wall time falls. Effort M. Do not change before measuring job durations.
 `ci.yml` has none on any job, unlike `pr-preview.yml`. A hung Wrangler or an
 unreachable site (`verify-pages.sh` waits up to 5 min then continues) can
 hold the concurrency group. Fix: add `timeout-minutes` to every job (for
-example image 30, build 30, deploy 10, verify 20). The
+example image 60, build 45, deploy 10, verify 25). The
 `wrangler pages project create` step with `continue-on-error` hides real
 failures (bad token, wrong account) behind the later deploy error; remove it
 once the project exists, and remove the `project list` diagnostic from the
