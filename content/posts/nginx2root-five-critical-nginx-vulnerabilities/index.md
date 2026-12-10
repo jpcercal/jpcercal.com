@@ -19,7 +19,7 @@ Cinco falhas críticas no nginx foram divulgadas em 18 de novembro de 2026. A Xi
 
 ## O que é afetado
 
-As cinco são corrigidas em **1.31.9 (mainline) e 1.30.7 (stable)** ([nginx.org](https://nginx.org/en/security_advisories.html)). As versões 1.31.11 e 1.30.9, de hoje, corrigem mais seis CVEs ([changelog](https://nginx.org/en/CHANGES)).
+As cinco são corrigidas em **1.31.9 (mainline) e 1.30.7 (stable)** ([nginx.org](https://nginx.org/en/security_advisories.html)). As versões 1.31.11 e 1.30.9, de 9 de dezembro, corrigem mais seis CVEs ([changelog](https://nginx.org/en/CHANGES)).
 
 A exposição depende da sua configuração ([Sysdig](https://www.sysdig.com/blog/nginx2root)):
 
@@ -88,7 +88,7 @@ Isso quebra o gRPC via nginx e deixa três falhas abertas. Para elas, use `http3
 
 **nginx.** Atualize para **1.31.11 ou 1.30.9**. Pacotes de distro mantêm o número antigo; use o tracker do fornecedor ([Debian](https://security-tracker.debian.org/tracker/CVE-2026-123007), [Ubuntu](https://ubuntu.com/security/CVE-2026-123007), [Red Hat](https://access.redhat.com/security/cve/cve-2026-123007)), não o `nginx -v`. Depois reinicie: um reload mantém o binário antigo rodando.
 
-**Docker.** Enquanto escrevo, as tags oficiais mais novas são `nginx:1.31.10` e `nginx:1.30.8`. Elas corrigem as cinco falhas, mas não as seis de hoje. Fixe pelo digest, reconstrua com `docker build --pull --no-cache` e faça o redeploy.
+**Docker.** Use a imagem oficial `nginx:1.31.11` ou `nginx:1.30.9`. Fixe pelo digest, reconstrua com `docker build --pull --no-cache` e faça o redeploy.
 
 **Kernel.** A [correção do SCTP](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f2540da93a113d3f0a70fd0961e00eb849ce8342) feita pela Xint chegou aos kernels estáveis em 6 de dezembro: 7.3.8, 6.18.67, 6.12.121, 6.6.164 e 6.1.194. Veja se a sua distro já a inclui. Até lá, se não usa SCTP, adicione `install sctp /bin/false` a um arquivo `.conf` em `/etc/modprobe.d/`; um módulo já carregado fica até o reboot.
 

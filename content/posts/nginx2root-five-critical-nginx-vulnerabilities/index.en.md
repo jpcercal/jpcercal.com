@@ -19,7 +19,7 @@ Five critical flaws in nginx were disclosed on November 18, 2026. Xint, one of t
 
 ## What is affected
 
-All five are fixed in **1.31.9 (mainline) and 1.30.7 (stable)** ([nginx.org](https://nginx.org/en/security_advisories.html)). Today's 1.31.11 and 1.30.9 fix six more CVEs ([changelog](https://nginx.org/en/CHANGES)).
+All five are fixed in **1.31.9 (mainline) and 1.30.7 (stable)** ([nginx.org](https://nginx.org/en/security_advisories.html)). 1.31.11 and 1.30.9, released on December 9, fix six more CVEs ([changelog](https://nginx.org/en/CHANGES)).
 
 Your exposure depends on your configuration ([Sysdig](https://www.sysdig.com/blog/nginx2root)):
 
@@ -88,7 +88,7 @@ This breaks gRPC through nginx and leaves three flaws open. For those, set `http
 
 **nginx.** Upgrade to **1.31.11 or 1.30.9**. Distro packages keep the old version number; check the vendor tracker ([Debian](https://security-tracker.debian.org/tracker/CVE-2026-123007), [Ubuntu](https://ubuntu.com/security/CVE-2026-123007), [Red Hat](https://access.redhat.com/security/cve/cve-2026-123007)), not `nginx -v`. Then restart: a reload keeps the old binary running.
 
-**Docker.** As I write, the newest official tags are `nginx:1.31.10` and `nginx:1.30.8`. They fix the five flaws, but not today's six. Pin by digest, rebuild with `docker build --pull --no-cache` and redeploy.
+**Docker.** Use the official `nginx:1.31.11` or `nginx:1.30.9` image. Pin by digest, rebuild with `docker build --pull --no-cache` and redeploy.
 
 **Kernel.** Xint's [SCTP fix](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f2540da93a113d3f0a70fd0961e00eb849ce8342) reached the stable kernels on December 6: 7.3.8, 6.18.67, 6.12.121, 6.6.164 and 6.1.194. Check whether your distro ships it. Until then, if you do not use SCTP, add `install sctp /bin/false` to a `.conf` file in `/etc/modprobe.d/`; a module already loaded stays until you reboot.
 
