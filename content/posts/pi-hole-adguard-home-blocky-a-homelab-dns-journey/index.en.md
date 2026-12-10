@@ -11,6 +11,7 @@ tags:
   - dns
   - homelab
   - self-hosting
+  - devops
   - pihole
   - adguard-home
   - blocky
