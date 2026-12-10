@@ -6,3 +6,4 @@
     {{- partialCached "head-assets.html" . (printf "single=%v" (.Scratch.Get "singlePost")) -}}
 </head>
 <body>
+    <a class="skip-link" href="#main">{{ i18n "skipToContent" }}</a>

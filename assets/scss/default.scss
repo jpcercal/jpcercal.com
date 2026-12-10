@@ -6,6 +6,28 @@ body {
   color: var(--color-ink);
 }
 
+// First focusable element of every page (partials/head.html): off-screen
+// until it receives keyboard focus.
+.skip-link {
+  position: absolute;
+  left: -9999px;
+
+  &:focus {
+    left: 8px;
+    top: 8px;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    outline: 2px solid var(--color-ink);
+  }
+}
+
+// The skip link moves focus here; a ring around the whole page is noise.
+main:focus {
+  outline: none;
+}
+
 nav {
   // Pagination links share the theme toggle's track look (header.scss):
   // 1px soft-ink border, fully rounded ends, canvas fill, --color-border on

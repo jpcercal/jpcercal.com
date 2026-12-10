@@ -7,6 +7,8 @@
 {{/* Uncached: the switch targets this article's own translation. */}}
 {{ partial "navbar.html" . }}
 
+<main id="main" tabindex="-1">
 {{ partial "post/article.html" (dict "page" . "scratch" $.Scratch "variant" $variant) }}
+</main>
 
 {{ partialCached "footer.html" . }}

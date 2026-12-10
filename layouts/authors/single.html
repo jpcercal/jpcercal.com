@@ -6,6 +6,7 @@
 {{ partial "head.html" . }}
 {{ partial "navbar.html" . }}
 
+<main id="main" tabindex="-1">
 <section class="container">
     <div class="row">
         <div class="col offset-lg-1 offset-xl-2 col-lg-10 col-xl-8">
@@ -18,9 +19,7 @@
                         </div>
 
                         <div class="min-w-0">
-                            <h2 class="font-size-h6 mt-0 mb-0">
-                                <a href="#" rel="author" class="author-name">{{ $author.name }}</a>
-                            </h2>
+                            <h1 class="font-size-h6 mt-0 mb-0 author-name">{{ $author.name }}</h1>
                             <p class="author-position">{{ index $author.position $locale }}</p>
                             <p class="author-position">{{ index $author.biography $locale }}</p>
 
@@ -36,7 +35,7 @@
 
             {{ if $posts }}
                 {{ range $posts.ByDate.Reverse }}
-                    {{ partial "post-card.html" . }}
+                    {{ partial "post-card.html" (dict "page" .) }}
                 {{ end }}
             {{ else }}
                 <p class="mb-2">“{{ i18n "noResultsFound" }}”.</p>
@@ -44,5 +43,6 @@
         </div>
     </div>
 </section>
+</main>
 
 {{ partialCached "footer.html" . }}

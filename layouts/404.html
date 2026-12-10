@@ -1,6 +1,7 @@
 {{ partial "head.html" . }}
 {{ partial "navbar.html" . }}
 
+<main id="main" tabindex="-1">
 <section class="container">
     <div class="row">
         <div class="col offset-lg-1 offset-xl-2 col-lg-10 col-xl-8">
@@ -10,11 +11,12 @@
             <h2 class="mb-6">{{ i18n "error404Suggestions" }}</h2>
 
             {{ range first 10 (where .Site.RegularPages "Type" "posts") }}
-                {{ partial "post-card.html" . }}
+                {{ partial "post-card.html" (dict "page" . "headingLevel" 3) }}
             {{ end }}
         </div>
     </div>
 </section>
+</main>
 
 {{/* Requested-path echo: this static page is served for ANY missing URL
   (Cloudflare Pages keeps the original address in the location bar), so the

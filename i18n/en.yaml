@@ -6,6 +6,8 @@ next:
   other: "Next"
 noResultsFound:
   other: "No results found"
+skipToContent:
+  other: "Skip to content"
 searchFor:
   other: "Search for"
 searchForInfo:

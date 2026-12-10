@@ -1,3 +1,6 @@
+{{/* Context: dict "page" <post page> and optional "headingLevel" (default 2). */}}
+{{ $level := .headingLevel | default 2 }}
+{{ with .page }}
 {{ $baseURL         := .Site.BaseURL }}
 {{ $locale          := .Site.Language.Lang }}
 {{ $datetime        := .Date.Format "2006-01-02" }}
@@ -34,9 +37,9 @@
             {{ end }}
         </div>
         <header class="flex-col m-0">
-            <h2 class="mt-0 mb-0 font-size-h4">
+            {{ printf `<h%d class="mt-0 mb-0 font-size-h4">` $level | safeHTML }}
                 <a class="mt-4 mb-1 post-card--title" href="{{ .Permalink }}">{{ .Title }}</a>
-            </h2>
+            {{ printf `</h%d>` $level | safeHTML }}
 
             <ul class="flex list-none gap-2">
                 <li>
@@ -57,3 +60,4 @@
         </header>
     </div>
 </article>
+{{ end }}
