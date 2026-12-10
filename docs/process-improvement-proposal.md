@@ -22,7 +22,7 @@ worth fixing first:
 
 1. **Secret scanning is off (R1).** It is a free setting.
 2. **An older commit can replace a newer one in production (R6).** This happened
-   on 2026-12-03.
+   on 2026-12-03. The fix is in #155, which is not merged yet.
 3. **Dependabot npm PRs show a green `Build` when nothing was built (R7).** This
    broke `main` on 2026-12-06.
 4. **`AGENTS.md` states wrong versions and counts (R13)**, and every agent
@@ -30,20 +30,16 @@ worth fixing first:
 5. **The staging root still serves the old site (R18)**, with Google Analytics
    and Google Fonts.
 
-### Decide on #155 first
+### Merge #155 first
 
 [#155](https://github.com/jpcercal/jpcercal.com/pull/155) is open and already
-covers part of this list. Two changes are needed before it merges:
-
-- Its deploy lock does not fix the ordering problem in R6.
-- Its 30-minute limit on the `image` job is too short. The toolchain update on
-  2026-12-03 took 40 minutes there.
+covers part of this list, including the main fix for R6.
 
 | Item | What #155 covers | What is left |
 |---|---|---|
 | R2 | Removes `peaceiris/actions-gh-pages` | Pin the `docker/*` actions |
 | R3 | HSTS, frame, permissions and opener headers | The Content Security Policy |
-| R6 | Job timeouts, a deploy lock | Correct ordering, a longer image timeout |
+| R6 | Deploys in commit order, job timeouts | Confirm the order on `main`; the image timeout in `pr-preview.yml` |
 | R18 | One publisher with push retries | The old root site, stale previews |
 | R19 | Commit details on each deployment | Rollback steps, failure alert |
 
@@ -54,7 +50,7 @@ Effort: XS is under an hour, S is about half a day, M is two to three days.
 | ID | Item | When | Effort |
 |---|---|---|---|
 | R1 | Turn on secret scanning and push protection | First | XS |
-| R6 | Deploy `main` in commit order, with timeouts | First | S |
+| R6 | Deploy `main` in commit order, with timeouts | First | XS after #155 |
 | R7 | Make `Build` mean something on every PR | First | S–M |
 | R13 | Correct the docs and remove volatile numbers | First | S |
 | R18 | Clean up the staging branch | First | S–M |
@@ -89,38 +85,29 @@ Done when:
 
 ### R6: Deploy `main` in commit order, with timeouts
 
-`ci.yml` has no `concurrency` and no `timeout-minutes`. When PRs are merged
-seconds apart, their pipelines run side by side and the last one to finish wins,
-even if its commit is older. The live checks do not notice, because they test
-whatever is online.
+On `main`, `ci.yml` has no `concurrency` and no `timeout-minutes`. When PRs are
+merged seconds apart, their pipelines run side by side and the last one to finish
+wins, even if its commit is older. The live checks do not notice, because they
+test whatever is online.
 
-A lock on the `deploy` job alone does not fix this. It stops deploys from
-overlapping, but they still run in the order the builds finish. On 2026-12-03 the
-newer commit reached the deploy job first, so the older one would still have gone
-last.
+#155 queues pushes to `main` as whole runs and gives every job a timeout. Keep the
+queue at that level. A lock on the `deploy` job alone only stops deploys from
+overlapping; they would still run in the order the builds finish. On 2026-12-03
+the newer commit reached the deploy job first, so the older one would still have
+gone last.
 
-Queue the whole workflow instead:
+The cost is waiting: a merge can sit behind one full pipeline, and merges in
+between are skipped.
 
-```yaml
-concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'push' }}
-```
-
-A push to `main` then waits for the running pipeline and is never cancelled
-halfway through a deploy. The event name keeps manual runs on `main` out of that
-queue. GitHub keeps only the newest waiting run, so merges in between are skipped
-and the latest commit is deployed last. The cost is waiting: a merge can sit
-behind one full pipeline.
-
-Set timeouts well above the slowest real run: `image` 60 minutes, `build` 45,
-`preview-staging` 30, `deploy` 15, `cloudflare-pages` 30.
+One limit is left. The `image` job in `pr-preview.yml` stops after 30 minutes, but
+a toolchain update has taken 40 minutes in the same job on `main`. Raise it to 60,
+as #155 does in `ci.yml`.
 
 Done when:
 
-- [ ] Every job in `ci.yml` has `timeout-minutes`.
+- [ ] #155 is merged.
 - [ ] After three quick merges, the newest commit is the last one deployed.
-- [ ] A new bot run for a branch cancels the older run for that branch.
+- [ ] The `image` job in `pr-preview.yml` allows 60 minutes.
 
 ### R7: Make `Build` mean something on every PR
 
@@ -143,8 +130,12 @@ Dependabot's Docker and Actions PRs have no companion bot, so this rule must not
 cover them. Until they get a build, start `ci.yml` by hand before merging one.
 
 **Regular PRs.** Lint, HTML and XML validation, and the tests in `tests/` run
-only after merge. Add one separate job that runs them against the preview that
-was already built, and have `gate` require it. Do not add them to `build-fast`:
+only after merge. #155 shows the risk: it broke one of those tests and still had a
+green `Build`, so merging it would have blocked the next deploy. That was found by
+running the tests by hand, and is fixed.
+
+Add one separate job that runs these checks against the preview that was already
+built, and have `gate` require it. Do not add them to `build-fast`:
 `tests/test_pr_preview.py` forbids checks in that job, to keep previews fast.
 
 > **Owner decision.** Locked decision #8 says staging checks are non-blocking.
@@ -430,8 +421,8 @@ Everything else stays within the locked decisions in `AGENTS.md`.
 
 ## Evidence
 
-Collected on 2026-12-09 and 2026-12-10. These values are a snapshot and are not
-meant to be updated.
+Collected on 2026-12-09 and 2026-12-10, before #155 was merged. These values are a
+snapshot and are not meant to be updated.
 
 **Deploy order, 2026-12-03 (R6).** Times are UTC.
 
