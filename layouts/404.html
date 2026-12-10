@@ -11,7 +11,7 @@
             <h2 class="mb-6">{{ i18n "error404Suggestions" }}</h2>
 
             {{ range first 10 (where .Site.RegularPages "Type" "posts") }}
-                {{ partial "post-card.html" . }}
+                {{ partial "post-card.html" (dict "page" . "headingLevel" 3) }}
             {{ end }}
         </div>
     </div>

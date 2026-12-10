@@ -19,7 +19,7 @@
 
             {{ if $pages }}
                 {{ range $pages.ByDate.Reverse }}
-                    {{ partial "post-card.html" . }}
+                    {{ partial "post-card.html" (dict "page" .) }}
                 {{ end }}
             {{ else }}
                 <p class="mb-2">“{{ i18n "noResultsFound" }}”.</p>

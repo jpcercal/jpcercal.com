@@ -19,9 +19,7 @@
                         </div>
 
                         <div class="min-w-0">
-                            <h2 class="font-size-h6 mt-0 mb-0">
-                                <a href="#" rel="author" class="author-name">{{ $author.name }}</a>
-                            </h2>
+                            <h1 class="font-size-h6 mt-0 mb-0 author-name">{{ $author.name }}</h1>
                             <p class="author-position">{{ index $author.position $locale }}</p>
                             <p class="author-position">{{ index $author.biography $locale }}</p>
 
@@ -37,7 +35,7 @@
 
             {{ if $posts }}
                 {{ range $posts.ByDate.Reverse }}
-                    {{ partial "post-card.html" . }}
+                    {{ partial "post-card.html" (dict "page" .) }}
                 {{ end }}
             {{ else }}
                 <p class="mb-2">“{{ i18n "noResultsFound" }}”.</p>

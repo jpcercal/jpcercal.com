@@ -32,6 +32,7 @@ for (const [route, label] of [
 		await page.goto(route);
 		const main = page.getByRole("main");
 		await expect(main).toHaveCount(1);
+		await expect(main.locator("h1")).toHaveCount(1);
 		const skip = page.getByRole("link", { name: label, exact: true });
 		await expect(skip).not.toBeInViewport();
 		// The search page autofocuses its field, so start from the top.
@@ -42,6 +43,14 @@ for (const [route, label] of [
 		await expect(main).toBeFocused();
 	});
 }
+
+test("404 suggestions nest under their heading", async ({ page }) => {
+	await page.goto("/en/404.html");
+	const main = page.getByRole("main");
+	await expect(main.locator("h1")).toHaveCount(1);
+	await expect(main.locator("h2")).toHaveCount(1);
+	await expect(main.locator("article h3")).toHaveCount(10);
+});
 
 test("skip link is the first tab stop", async ({ page }) => {
 	await page.goto("/en/");
