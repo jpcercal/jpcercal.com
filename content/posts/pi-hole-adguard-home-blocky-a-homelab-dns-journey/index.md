@@ -3,7 +3,7 @@ draft: false
 author: jpcercal@gmail.com
 slug: pi-hole-adguard-home-e-blocky-uma-jornada-de-dns-no-homelab
 title: "Pi-hole, AdGuard Home e Blocky: uma jornada de DNS no homelab"
-date: 2026-10-26T00:00:00+00:00
+date: 2026-12-10T00:00:00+00:00
 description: Comecei bloqueando DNS num Raspberry Pi com Pi-hole, passei pelo AdGuard Home e hoje rodo Blocky no meu NAS. O que cada ferramenta faz bem, o que os benchmarks da comunidade realmente dizem e por que um simples arquivo de configuração venceu.
 categories:
   - engineering
