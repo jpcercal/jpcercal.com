@@ -1,3 +1,7 @@
+adguard-home:
+  title:
+    en: AdGuard Home
+    pt: AdGuard Home
 ai:
   title:
     en: Artificial Intelligence
@@ -22,6 +26,10 @@ aws:
   title:
     en: AWS
     pt: AWS
+blocky:
+  title:
+    en: Blocky
+    pt: Blocky
 blogging:
   title:
     en: Blogging
@@ -70,6 +78,10 @@ devops:
   title:
     en: DevOps
     pt: DevOps
+dns:
+  title:
+    en: DNS
+    pt: DNS
 ecommerce:
   title:
     en: E-commerce
@@ -94,6 +106,10 @@ history:
   title:
     en: History
     pt: "História"
+homelab:
+  title:
+    en: Homelab
+    pt: Homelab
 html:
   title:
     en: HTML
@@ -158,6 +174,10 @@ php:
   title:
     en: PHP
     pt: PHP
+pihole:
+  title:
+    en: Pi-hole
+    pt: Pi-hole
 productivity:
   title:
     en: Productivity
@@ -166,6 +186,10 @@ security:
   title:
     en: Security
     pt: Segurança
+self-hosting:
+  title:
+    en: Self-hosting
+    pt: Self-hosting
 seo:
   title:
     en: SEO

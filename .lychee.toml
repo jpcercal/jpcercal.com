@@ -48,6 +48,9 @@ exclude = [
   # Host unreachable from CI egress (consistent timeouts after all retries;
   # verified manually: 200 in ~1s). The post keeps the reference as written.
   "www.clem.ufba.br",
+  # Intermittent 503s from the host (verified manually: 200 on retry). Cited
+  # by the homelab DNS post; a badly timed 503 would block the deploy.
+  "https://djieno.com",
 ]
 
 # Resolve root-relative links against the built site.
