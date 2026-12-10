@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
+  <title id="title">Java4Shell</title>
+  <desc id="description">A steaming coffee mug with a shell prompt on its side</desc>
+  <circle cx="256" cy="256" r="248" fill="#F8F9FA"/>
+  <g fill="none" stroke="#C86548" stroke-width="20" stroke-linejoin="round">
+    <path d="M124 214h220v132a44 44 0 0 1-44 44H168a44 44 0 0 1-44-44z"/>
+    <path d="M344 246h24a44 44 0 0 1 0 88h-24"/>
+    <path stroke-linecap="round" d="M184 176c-18-22 18-38 0-62M234 176c-18-22 18-38 0-62M284 176c-18-22 18-38 0-62"/>
+    <path stroke-linecap="round" d="M176 268l34 34-34 34M234 338h54"/>
+  </g>
+</svg>
