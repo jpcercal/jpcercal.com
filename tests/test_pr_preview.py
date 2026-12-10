@@ -217,9 +217,13 @@ class WorkflowStructureTests(unittest.TestCase):
 
     def test_fast_job_has_no_docker_build_or_check_steps(self):
         fast = self.job("build-fast")
+        # The build steps live in a script shared with the full and bot previews.
+        script = (SCRIPTS / "build-preview.sh").read_text()
+        self.assertIn("build-preview.sh fast", fast)
         for forbidden in ("docker/", "build-push-action", "buildx", "npm run lint", "validate:", "lychee", "lhci", "e2e", "unittest", "playwright"):
             self.assertNotIn(forbidden, fast)
-        self.assertIn("SKIP_IMAGE_OPTIMIZATION", fast)
+            self.assertNotIn(forbidden, script)
+        self.assertIn('if [ "$mode" = fast ]; then\n\tSKIP_IMAGE_OPTIMIZATION=1 bin/build-images.sh\n', script)
 
     def test_no_repository_secrets_and_no_target_trigger(self):
         self.assertNotIn("pull_request_target", self.text)
