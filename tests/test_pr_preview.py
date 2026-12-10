@@ -217,9 +217,13 @@ class WorkflowStructureTests(unittest.TestCase):
 
     def test_fast_job_has_no_docker_build_or_check_steps(self):
         fast = self.job("build-fast")
+        # The build steps live in a script shared with the full and bot previews.
+        script = (SCRIPTS / "build-preview.sh").read_text()
+        self.assertIn("build-preview.sh fast", fast)
         for forbidden in ("docker/", "build-push-action", "buildx", "npm run lint", "validate:", "lychee", "lhci", "e2e", "unittest", "playwright"):
             self.assertNotIn(forbidden, fast)
-        self.assertIn("SKIP_IMAGE_OPTIMIZATION", fast)
+            self.assertNotIn(forbidden, script)
+        self.assertIn('if [ "$mode" = fast ]; then\n\tSKIP_IMAGE_OPTIMIZATION=1 bin/build-images.sh\n', script)
 
     def test_no_repository_secrets_and_no_target_trigger(self):
         self.assertNotIn("pull_request_target", self.text)
@@ -253,6 +257,28 @@ class WorkflowStructureTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", triggers)
         # Only main may move the mutable :latest tag the fast path consumes.
         self.assertIn("github.ref == 'refs/heads/main'", ci.split("tags: |")[1].split("cache-from")[0])
+
+    def test_main_pushes_queue_as_whole_runs(self):
+        # A lock on `deploy` alone lets an older commit with a slower build go live last.
+        ci = (WORKFLOW.parent / "ci.yml").read_text()
+        header, jobs = ci.split("\njobs:\n")
+        self.assertIn("\nconcurrency:\n  group: ci-${{ github.event_name }}-${{ github.ref }}\n", header)
+        self.assertIn("\n  cancel-in-progress: ${{ github.event_name != 'push' }}\n", header)
+        self.assertNotIn("concurrency:", jobs)
+
+    def test_every_ci_job_has_a_timeout(self):
+        import re
+
+        jobs = (WORKFLOW.parent / "ci.yml").read_text().split("\njobs:\n")[1]
+        parts = re.split(r"(?m)^  ([a-z][a-z-]*):\n", jobs)[1:]
+        timeouts = {}
+        for name, block in zip(parts[::2], parts[1::2]):
+            match = re.search(r"(?m)^    timeout-minutes: (\d+)$", block)
+            self.assertIsNotNone(match, name)
+            timeouts[name] = int(match[1])
+        self.assertEqual(set(timeouts), {"image", "build", "preview-staging", "deploy", "cloudflare-pages"})
+        # A nixpkgs update has taken 40 minutes in this job.
+        self.assertGreaterEqual(timeouts["image"], 60)
 
 
 if __name__ == "__main__":
