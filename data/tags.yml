@@ -110,6 +110,10 @@ internet:
   title:
     en: Internet
     pt: Internet
+java:
+  title:
+    en: Java
+    pt: Java
 javascript:
   title:
     en: JavaScript
