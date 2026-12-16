@@ -70,6 +70,10 @@ devops:
   title:
     en: DevOps
     pt: DevOps
+dotnet:
+  title:
+    en: .NET
+    pt: .NET
 ecommerce:
   title:
     en: E-commerce
