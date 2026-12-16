@@ -150,6 +150,10 @@ mysql:
   title:
     en: MySQL
     pt: MySQL
+nginx:
+  title:
+    en: nginx
+    pt: nginx
 osx:
   title:
     en: macOS
