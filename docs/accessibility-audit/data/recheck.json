@@ -1,0 +1,323 @@
+{
+ "commit": "0de494132",
+ "build": "local production build (npm run build + images + search:index)",
+ "axe": "4.13.0",
+ "rules": "axe defaults plus target-size",
+ "note": "values are violating node counts; withFixes = same build with the recipes in README.md applied",
+ "pages": {
+  "404": {
+   "desktop light": {
+    "before": {
+     "color-contrast": 41,
+     "landmark-one-main": 1,
+     "region": 23
+    },
+    "withFixes": {}
+   },
+   "desktop dark": {
+    "before": {
+     "landmark-one-main": 1,
+     "region": 23
+    },
+    "withFixes": {}
+   },
+   "mobile light": {
+    "before": {
+     "color-contrast": 11,
+     "landmark-one-main": 1,
+     "region": 43
+    },
+    "withFixes": {}
+   }
+  },
+  "home": {
+   "desktop light": {
+    "before": {
+     "color-contrast": 41,
+     "landmark-one-main": 1,
+     "region": 21
+    },
+    "withFixes": {}
+   },
+   "desktop dark": {
+    "before": {
+     "landmark-one-main": 1,
+     "region": 21
+    },
+    "withFixes": {}
+   },
+   "mobile light": {
+    "before": {
+     "color-contrast": 11,
+     "landmark-one-main": 1,
+     "region": 41
+    },
+    "withFixes": {}
+   }
+  },
+  "home (pt)": {
+   "desktop light": {
+    "before": {
+     "color-contrast": 41,
+     "landmark-one-main": 1,
+     "region": 21
+    },
+    "withFixes": {}
+   },
+   "desktop dark": {
+    "before": {
+     "landmark-one-main": 1,
+     "region": 21
+    },
+    "withFixes": {}
+   },
+   "mobile light": {
+    "before": {
+     "color-contrast": 11,
+     "landmark-one-main": 1,
+     "region": 41
+    },
+    "withFixes": {}
+   }
+  },
+  "post": {
+   "desktop light": {
+    "before": {
+     "color-contrast": 13,
+     "landmark-one-main": 1,
+     "link-in-text-block": 15,
+     "region": 4
+    },
+    "withFixes": {}
+   },
+   "desktop dark": {
+    "before": {
+     "color-contrast": 4,
+     "landmark-one-main": 1,
+     "link-in-text-block": 15,
+     "region": 4
+    },
+    "withFixes": {}
+   },
+   "mobile light": {
+    "before": {
+     "color-contrast": 13,
+     "landmark-one-main": 1,
+     "link-in-text-block": 15,
+     "region": 8
+    },
+    "withFixes": {}
+   }
+  },
+  "search with results": {
+   "desktop light": {
+    "before": {
+     "color-contrast": 9,
+     "landmark-one-main": 1,
+     "region": 12
+    },
+    "withFixes": {}
+   },
+   "desktop dark": {
+    "before": {
+     "landmark-one-main": 1,
+     "region": 12
+    },
+    "withFixes": {}
+   },
+   "mobile light": {
+    "before": {
+     "color-contrast": 9,
+     "landmark-one-main": 1,
+     "region": 12
+    },
+    "withFixes": {}
+   }
+  },
+  "author": {
+   "desktop light": {
+    "before": {
+     "color-contrast": 243,
+     "landmark-one-main": 1,
+     "page-has-heading-one": 1,
+     "region": 119
+    },
+    "withFixes": {}
+   },
+   "desktop dark": {
+    "before": {
+     "landmark-one-main": 1,
+     "page-has-heading-one": 1,
+     "region": 119
+    },
+    "withFixes": {}
+   },
+   "mobile light": {
+    "before": {
+     "color-contrast": 66,
+     "landmark-one-main": 1,
+     "page-has-heading-one": 1,
+     "region": 237
+    },
+    "withFixes": {}
+   }
+  },
+  "authors list": {
+   "desktop light": {
+    "before": {
+     "color-contrast": 1,
+     "landmark-one-main": 1,
+     "region": 1,
+     "target-size": 77
+    },
+    "withFixes": {}
+   },
+   "desktop dark": {
+    "before": {
+     "landmark-one-main": 1,
+     "region": 1,
+     "target-size": 77
+    },
+    "withFixes": {}
+   },
+   "mobile light": {
+    "before": {
+     "color-contrast": 1,
+     "landmark-one-main": 1,
+     "region": 1,
+     "target-size": 51
+    },
+    "withFixes": {}
+   }
+  },
+  "categories list": {
+   "desktop light": {
+    "before": {
+     "color-contrast": 1,
+     "landmark-one-main": 1,
+     "region": 1,
+     "target-size": 76
+    },
+    "withFixes": {}
+   },
+   "desktop dark": {
+    "before": {
+     "landmark-one-main": 1,
+     "region": 1,
+     "target-size": 76
+    },
+    "withFixes": {}
+   },
+   "mobile light": {
+    "before": {
+     "color-contrast": 1,
+     "landmark-one-main": 1,
+     "region": 1,
+     "target-size": 51
+    },
+    "withFixes": {}
+   }
+  },
+  "tags list": {
+   "desktop light": {
+    "before": {
+     "color-contrast": 1,
+     "landmark-one-main": 1,
+     "region": 1,
+     "target-size": 198
+    },
+    "withFixes": {}
+   },
+   "desktop dark": {
+    "before": {
+     "landmark-one-main": 1,
+     "region": 1,
+     "target-size": 198
+    },
+    "withFixes": {}
+   },
+   "mobile light": {
+    "before": {
+     "color-contrast": 1,
+     "landmark-one-main": 1,
+     "region": 1,
+     "target-size": 110
+    },
+    "withFixes": {}
+   }
+  },
+  "category": {
+   "desktop light": {
+    "before": {
+     "color-contrast": 209,
+     "landmark-one-main": 1,
+     "region": 105
+    },
+    "withFixes": {}
+   },
+   "desktop dark": {
+    "before": {
+     "landmark-one-main": 1,
+     "region": 105
+    },
+    "withFixes": {}
+   },
+   "mobile light": {
+    "before": {
+     "color-contrast": 53,
+     "landmark-one-main": 1,
+     "region": 209
+    },
+    "withFixes": {}
+   }
+  }
+ },
+ "codeBlocksEnglishPosts": {
+  "light": {
+   "before": {
+    "posts": 33,
+    "blocks": 122,
+    "blocksWithInlineCodeColour": 79,
+    "contrastNodes": 530,
+    "postsFailing": 30,
+    "byClass": {
+     "cl": 180,
+     "lnt": 260,
+     "c1": 79,
+     "err": 3,
+     "l": 7,
+     "ld": 1
+    }
+   },
+   "withFixes": {
+    "posts": 33,
+    "blocks": 122,
+    "blocksWithInlineCodeColour": 0,
+    "contrastNodes": 0,
+    "postsFailing": 0,
+    "byClass": {}
+   }
+  },
+  "dark": {
+   "before": {
+    "posts": 33,
+    "blocks": 122,
+    "blocksWithInlineCodeColour": 79,
+    "contrastNodes": 339,
+    "postsFailing": 19,
+    "byClass": {
+     "lnt": 260,
+     "c1": 79
+    }
+   },
+   "withFixes": {
+    "posts": 33,
+    "blocks": 122,
+    "blocksWithInlineCodeColour": 0,
+    "contrastNodes": 0,
+    "postsFailing": 0,
+    "byClass": {}
+   }
+  }
+ }
+}
