@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="684" viewBox="0 0 760 684" role="img" aria-labelledby="t d">
+<title id="t">Defense layers for NGINX2Root</title>
+<desc id="d">Six stacked layers from the internet to monitoring: edge, nginx configuration, nginx binary, Linux kernel, container, and monitoring. The nginx patch removes the five flaws, and the kernel patch removes the path to root.</desc>
+<rect width="760" height="684" fill="#ffffff"/>
+<style>text{font-family:Helvetica, Arial, sans-serif}</style>
+<rect x="170" y="10" width="420" height="30" rx="15" fill="#fee2e2" stroke="#b91c1c"/>
+<text x="380" y="30" font-size="13" font-weight="600" fill="#7f1d1d" text-anchor="middle">Internet client: unauthenticated HTTP/2 frames</text>
+<line x1="380" y1="40" x2="380" y2="46" stroke="#6b7280" stroke-width="1.5"/><polygon points="375,45 385,45 380,53" fill="#6b7280"/>
+<rect x="10" y="54" width="740" height="76" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1"/>
+<text x="24" y="86" font-size="14" font-weight="700" fill="#1f2937" text-anchor="start">1. Edge</text>
+<text x="24" y="106" font-size="12" font-weight="400" fill="#4b5563" text-anchor="start">CDN or load balancer</text>
+<rect x="188" y="66" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="276" y="89" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Terminate HTTP/2 and</text>
+<text x="276" y="106" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">HTTP/3 at the edge</text>
+<rect x="376" y="66" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="464" y="89" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Origin lock-down:</text>
+<text x="464" y="106" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">tunnel or firewall</text>
+<rect x="564" y="66" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="652" y="89" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">No TLS passthrough, no</text>
+<text x="652" y="106" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">HTTP/2 to the origin</text>
+<line x1="380" y1="130" x2="380" y2="146" stroke="#6b7280" stroke-width="1.5"/><polygon points="375,145 385,145 380,153" fill="#6b7280"/>
+<rect x="10" y="154" width="740" height="76" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1"/>
+<text x="24" y="186" font-size="14" font-weight="700" fill="#1f2937" text-anchor="start">2. nginx config</text>
+<text x="24" y="206" font-size="12" font-weight="400" fill="#4b5563" text-anchor="start">interim and partial</text>
+<rect x="188" y="166" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="276" y="189" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">http2 off, http3 off</text>
+<text x="276" y="206" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">where not needed</text>
+<rect x="376" y="166" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="464" y="189" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Fixed upstreams, no</text>
+<text x="464" y="206" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">request-time DNS</text>
+<rect x="564" y="166" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="652" y="189" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Mail listeners on</text>
+<text x="652" y="206" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">trusted networks only</text>
+<line x1="380" y1="230" x2="380" y2="246" stroke="#6b7280" stroke-width="1.5"/><polygon points="375,245 385,245 380,253" fill="#6b7280"/>
+<rect x="10" y="254" width="740" height="76" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="24" y="286" font-size="14" font-weight="700" fill="#1f2937" text-anchor="start">3. nginx binary</text>
+<text x="24" y="306" font-size="12" font-weight="400" fill="#4b5563" text-anchor="start">the actual fix</text>
+<rect x="188" y="266" width="176" height="52" rx="6" fill="#fde68a" stroke="#b45309"/>
+<text x="276" y="289" font-size="12" font-weight="700" fill="#1f2937" text-anchor="middle">PATCH: 1.31.11</text>
+<text x="276" y="306" font-size="12" font-weight="700" fill="#1f2937" text-anchor="middle">or 1.30.9</text>
+<rect x="376" y="266" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="464" y="289" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Restart,</text>
+<text x="464" y="306" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">not just reload</text>
+<rect x="564" y="266" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="652" y="289" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Find embedded copies:</text>
+<text x="652" y="306" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">ingress, images, appliances</text>
+<line x1="380" y1="330" x2="380" y2="346" stroke="#6b7280" stroke-width="1.5"/><polygon points="375,345 385,345 380,353" fill="#6b7280"/>
+<rect x="10" y="354" width="740" height="76" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="24" y="386" font-size="14" font-weight="700" fill="#1f2937" text-anchor="start">4. Linux kernel</text>
+<text x="24" y="406" font-size="12" font-weight="400" fill="#4b5563" text-anchor="start">closes the path to root</text>
+<rect x="188" y="366" width="176" height="52" rx="6" fill="#fde68a" stroke="#b45309"/>
+<text x="276" y="389" font-size="12" font-weight="700" fill="#1f2937" text-anchor="middle">PATCH: kernel with</text>
+<text x="276" y="406" font-size="12" font-weight="700" fill="#1f2937" text-anchor="middle">the SCTP fix</text>
+<rect x="376" y="366" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="464" y="389" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Reboot into</text>
+<text x="464" y="406" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">the new kernel</text>
+<rect x="564" y="366" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="652" y="389" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Interim: block the</text>
+<text x="652" y="406" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">sctp module</text>
+<line x1="380" y1="430" x2="380" y2="446" stroke="#6b7280" stroke-width="1.5"/><polygon points="375,445 385,445 380,453" fill="#6b7280"/>
+<rect x="10" y="454" width="740" height="76" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1"/>
+<text x="24" y="486" font-size="14" font-weight="700" fill="#1f2937" text-anchor="start">5. Container</text>
+<text x="24" y="506" font-size="12" font-weight="400" fill="#4b5563" text-anchor="start">blast radius</text>
+<rect x="188" y="466" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="276" y="489" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Rebuild without cache,</text>
+<text x="276" y="506" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">pin digests, redeploy</text>
+<rect x="376" y="466" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="464" y="489" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Non-root, read-only FS,</text>
+<text x="464" y="506" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">dropped capabilities</text>
+<rect x="564" y="466" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="652" y="489" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Egress filter,</text>
+<text x="652" y="506" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">scoped secrets</text>
+<line x1="380" y1="530" x2="380" y2="546" stroke="#6b7280" stroke-width="1.5"/><polygon points="375,545 385,545 380,553" fill="#6b7280"/>
+<rect x="10" y="554" width="740" height="76" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1"/>
+<text x="24" y="586" font-size="14" font-weight="700" fill="#1f2937" text-anchor="start">6. Monitoring</text>
+<text x="24" y="606" font-size="12" font-weight="400" fill="#4b5563" text-anchor="start">every layer reports here</text>
+<rect x="188" y="566" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="276" y="589" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Workers exiting on</text>
+<text x="276" y="606" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">signal 11 or signal 6</text>
+<rect x="376" y="566" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="464" y="589" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Single connections with</text>
+<text x="464" y="606" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">huge inbound volume</text>
+<rect x="564" y="566" width="176" height="52" rx="6" fill="#ffffff" stroke="#d1d5db"/>
+<text x="652" y="589" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">Shells from workers:</text>
+<text x="652" y="606" font-size="12" font-weight="400" fill="#1f2937" text-anchor="middle">rotate keys, rebuild</text>
+<text x="380" y="666" font-size="13" font-weight="600" fill="#374151" text-anchor="middle">Layer 3 removes the nginx flaws, layer 4 the path to root. The others limit exposure and damage.</text>
+</svg>

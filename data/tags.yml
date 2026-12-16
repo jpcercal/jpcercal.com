@@ -82,6 +82,10 @@ dns:
   title:
     en: DNS
     pt: DNS
+dotnet:
+  title:
+    en: .NET
+    pt: .NET
 ecommerce:
   title:
     en: E-commerce
@@ -122,6 +126,10 @@ internet:
   title:
     en: Internet
     pt: Internet
+java:
+  title:
+    en: Java
+    pt: Java
 javascript:
   title:
     en: JavaScript
@@ -166,6 +174,10 @@ mysql:
   title:
     en: MySQL
     pt: MySQL
+nginx:
+  title:
+    en: nginx
+    pt: nginx
 osx:
   title:
     en: macOS
