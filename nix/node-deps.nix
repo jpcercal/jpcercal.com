@@ -10,7 +10,7 @@
       ../package-lock.json
     ];
   };
-  npmDepsHash = "sha256-yrd6mj4KxuPj1tE7DCUnjzcdVMexKFq8jNUOl66UqgE=";
+  npmDepsHash = "sha256-NlznLCE9t3+cPkYzSCxUHrCJilaYKYaK9XYp+MxyOow=";
   npmFlags = [
     "--ignore-scripts"
     "--no-audit"
